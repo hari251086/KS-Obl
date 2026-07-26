@@ -1,0 +1,27 @@
+# Credentials -- never commit these
+.env
+.env.*
+*.netrc
+*_credentials.*
+secrets.*
+
+# Mathematica backup/scratch artifacts
+*.nb~
+*.nb.bak
+
+# Compiled objects (if Fortran/C/Python code lands here)
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor/OS
+.vscode/
+.idea/
+*~
+.DS_Store

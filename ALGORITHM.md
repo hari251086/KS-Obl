@@ -1,0 +1,212 @@
+# ALGORITHM.md — KS-Obl
+
+## 1. Overview
+
+KS-Obl extends the analytical theory of Sellamuthu & Sharma, "Hybrid Orbit
+Propagator for Small Spacecraft Using Kustaanheimo–Stiefel Elements" (*J.
+Spacecraft and Rockets*, Vol. 55, No. 5, 2018 — hereafter "the paper"), which
+gives closed-form Kustaanheimo–Stiefel (KS) regular-element perturbation
+equations for Earth's zonal-harmonic oblateness fixed at J₂, J₃, and J₄. This
+repo's goal is a **generalized Jₙ** version of that same theory, for
+arbitrary zonal-harmonic degree n, derived symbolically in Mathematica and
+verified against the paper's own published, numerically-validated n=2,3,4
+results before trusting any higher-n output. As of this writing, the
+generalization is **not complete and not correct**: two confirmed defects
+(§9) block it, found by a hand-plus-computer-algebra review of the three
+notebooks against the paper's PDF text layer.
+
+## 2. Problem Statement
+
+The paper's KS regular-element equations of motion, with zonal harmonics up
+to degree 4 (its Eqs. 1–3), are:
+
+```
+dw/dE  = −(r/8w²)(∂V/∂t) − (1/2w) d/dE(du/dE · Lᵀ P) = 0        (1)
+dτ/dE  = (μ/8w³)[1 + Σₙ₌₂⁴ (n+1) Jₙ (R/r)ⁿ Pₙ(z/r)]              (2)
+dαᵢ/dE = Qᵢ sin(E/2);   dβᵢ/dE = Qᵢ cos(E/2)                     (3)
+```
+
+where `Pₙ` is the degree-n Legendre polynomial, `z/r = sin δ` (declination),
+`u = (u1,u2,u3,u4)` are KS position components with `r = Σuᵢ²` and
+`z = 2(u1u3+u2u4)`, and `Qᵢ` is given in closed form for n=2,3,4 in the
+paper's appendix. **The problem this repo solves** is deriving the general-n
+analogue of Eq. (2)'s bracket and Eq. (3)'s `Qᵢ` — i.e. replacing the fixed
+n=2,3,4 sum with a term valid for any n — while remaining exactly consistent
+with the paper's n=2,3,4 closed forms as a special case. "Correct" means:
+the general-n formula, evaluated at n=2, 3, or 4, reduces algebraically
+(not just numerically) to the paper's own published expression for that n.
+
+## 3. Inputs
+
+Symbolic, not numeric/file-based:
+
+- Physical constants: gravitational parameter μ, Earth equatorial radius R,
+  zonal harmonic coefficients J₂, J₃, J₄ (and the general Jₙ family).
+- KS position components u1, u2, u3, u4, related to Cartesian (x,y,z) and
+  radial distance r via the standard KS transformation
+  (r = u1²+u2²+u3²+u4², z = 2(u1u3+u2u4)).
+- The regular-element ansatz uᵢ(E) = αᵢ cos(E/2) + βᵢ sin(E/2), E being the
+  paper's generalized eccentric anomaly (called `g` in
+  `3_Oblateness_Expansions.nb` — see §9).
+
+## 4. Core Algorithm
+
+The derivation, as currently laid out across the three notebooks:
+
+1. **Potential in Cartesian and KS form** (`1_Oblateness_Expressions.nb`,
+   `Vxy[m_]`/`V[m_]`): build the disturbing potential
+   V(r,z) = (μ/r) Σₙ Jₙ(R/r)ⁿ Pₙ(z/r), first in (r,z), then re-expressed
+   purely in u1..u4 via the KS substitution.
+2. **Direct differentiation w.r.t. u** (`DVu1`..`DVu4`): differentiate the KS
+   potential term-by-term in u1, u2, u3, u4 (`D[V[i], u1]` etc.), then
+   substitute back to (r,z) for readability. This is plain calculus — no
+   intermediate identity is assumed, so it is the most trustworthy piece of
+   the derivation.
+3. **Closed-form Qᵢ via a Legendre-recursion shortcut** (`U2`, `dalfa[m_]`):
+   a second, independent attempt at the same Qᵢ quantity, built from the
+   standard solid-zonal-harmonic gradient identity (expressing the gradient
+   of Rⁿ Jₙ Pₙ(z/r)/rⁿ⁺¹ via Pₙ and Pₙ₊₁) rather than direct differentiation.
+   **This is the piece confirmed broken — see §9, issue tracked as #1.**
+4. **KS↔Cartesian trig expansion** (`3_Oblateness_Expansions.nb`): substitute
+   the regular-element ansatz uᵢ = αᵢcos(g/2)+βᵢsin(g/2) into x, y, z, r and
+   reduce to compact multiple-angle trig form via `TrigReduce`, then build
+   P₂(z/r) in that form as the concrete J₂ worked example.
+5. **General-n radial term** (`3_Oblateness_Expansions.nb`, single cell): the
+   only existing attempt at generalizing Eq. (2)'s bracket to arbitrary n.
+   **Confirmed malformed and dimensionally incomplete — issue #2.**
+6. **Verification pass** (`2_Oblateness_Verifications.nb`): a third,
+   independently-written Qᵢ construction (generic `ui`/`uj` rather than
+   hardcoded u1/u3), intended as a cross-check of step 3. Predates the
+   2026-03-28 revision to notebooks 1 and 3, and — checked the same way as
+   step 3 — also does not cleanly reduce to the paper's closed form.
+
+```mermaid
+flowchart TD
+    A["Potential V(r,z), V(u)\n(1_Oblateness_Expressions.nb)"] --> B["Direct diff. DVu1..DVu4\nVERIFIED CORRECT (plain calculus)"]
+    A --> C["Legendre-recursion shortcut\nU2 / dalfa[m_]\nCONFIRMED BROKEN — issue #1"]
+    D["Regular-element ansatz\n(3_Oblateness_Expansions.nb)"] --> E["General-n radial term\nMALFORMED + missing R^n — issue #2"]
+    F["2_Oblateness_Verifications.nb\nalternate Qi, also unvalidated"]
+    B -.->|"not yet done — issue #3"| G["General-n Qi\n(target)"]
+    C -.->|blocked| G
+    E -.->|"issue #4"| H["General-n dτ/dE\n(target)"]
+    G -.->|"issue #5"| I["Integrated closed form\nτ(E), Δζi(E)\n(paper Eqs. 8-9 analogue)"]
+    H -.-> I
+    I -.->|"issue #6"| J["Numerical validation\n(KSANAL vs NUM, general n)"]
+```
+
+## 5. Key Equations / Physics
+
+- **Disturbing potential**: V(r,z) = (μ/r) Σₙ Jₙ(R/r)ⁿ Pₙ(z/r), z/r = sin δ.
+- **Paper's Qᵢ, n=2 term (J₂), the ground-truth this repo checks against**
+  (paper appendix, i=1, k=i+2=3):
+  ```
+  Qᵢ|_J2 = (μ/8w²) · 2J₂R²/r³ · [ uᵢ(1 − 6z²/r²) + u_{i+2}(3z/r) ]
+  ```
+- **Notebook's competing construction** (`U2`, transcribed verbatim from
+  `1_Oblateness_Expressions.nb`):
+  ```
+  U2(n) = uᵢ·((n+1)Pₙ₊₁(z/r)·r·z − Pₙ(z/r)·(r²+z²))
+        + u_{i+2}·((n+1)·(Pₙ₊₁(z/r)·r² − Pₙ(z/r)·r·z))
+
+  dalfa[m] = μ/(2(r²−z²)) · Σₙ₌₂ᵐ [Rⁿ Jₙ/r^(n+1) · U2(n)] / (2w²)
+  ```
+  Expanded at n=2 and compared term-by-term to Qᵢ|_J2 above (sympy, exact
+  symbolic simplification — not a numeric fit): the `u_{i+2}` coefficient
+  comes out with the **exact opposite sign** (ratio ≡ −1, no residual r,z
+  dependence); repeating at n=3 (J₃) gives ratio ≡ −3, again an exact
+  constant — a systematic pattern, not a one-off typo. The `uᵢ` coefficient
+  is worse: it retains an uncancelled `(r²−z²)` denominator and does not
+  match the paper's polynomial at all, even up to a sign or scale factor.
+  Numeric spot-check (r=2, z=0.3, u1=1.1, u3=0.7, R=μ=J=w=1): notebook gives
+  0.003494 at n=2 vs. the paper's 0.039578; 0.021543 at n=3 vs. 0.0000127.
+
+## 6. Outputs
+
+Symbolic closed-form expressions only — no numeric or file output exists.
+The intended output, once the derivation is complete, is a general-n
+analogue of the paper's Eqs. (6)–(9): a Qᵢ(n), a dτ/dE(n), and eventually
+integrated τ(E,n) / Δζᵢ(E,n) forms, each reducing exactly to the paper's
+published n=2,3,4 expressions as special cases.
+
+## 7. Complexity & Performance
+
+Not applicable in the runtime sense — this is symbolic algebra, not a
+numerical pipeline, and the shared `GitHub\CLAUDE.md` 4-core cap has nothing
+to bound here (Mathematica kernel evaluation is single-threaded for these
+derivations). Worth noting for whoever next opens these notebooks: several
+cells are unnecessarily expensive as written — nested `FullSimplify` calls
+on sub-terms that are simplified again after being summed
+(`1_Oblateness_Expressions.nb`, `uDV[i_]`), the same `FullSimplify[TrigReduce[...]]`
+re-evaluated three times under two variable names
+(`3_Oblateness_Expansions.nb`), and one `TrigExpand` cell whose output grew
+past Mathematica's own front-end size limit (visible directly in the saved
+`.nb` file as `OutputSizeLimit\`Skeleton` markers) where the otherwise
+consistently-used `TrigReduce` would have stayed compact.
+
+## 8. Validation & Accuracy
+
+No automated tests exist. The only verification performed to date is a
+one-time manual pass (documented here, not yet turned into a repeatable
+check — see issue #7): the paper's Qᵢ formula was extracted from the PDF's
+embedded text layer (not re-OCR'd from the rendered page, to avoid
+transcription error in the coefficients being checked), then each
+notebook's generalized-n formula was expanded symbolically with sympy and
+compared term-by-term against the paper's n=2 and n=3 closed forms. That
+pass is what surfaced both defects in §9. No comparison against direct
+numerical integration (the paper's own validation method, Eq. 10's bilinear
+relation check) has been attempted for any n.
+
+## 9. Known Limitations
+
+**The generalized-n formulas do not yet work.** Two confirmed defects,
+both found by symbolic cross-check against the paper (not by inspection
+alone):
+
+- **`dalfa[m_]`/`U2` (1_Oblateness_Expressions.nb) does not reduce to the
+  paper's Qᵢ at n=2 or n=3.** The `u_{i+2}` branch is an exact,
+  r/z-independent sign flip (constant ratio −1 at n=2, −3 at n=3); the
+  `uᵢ` branch is structurally wrong (uncancelled `(r²−z²)`, wrong-degree
+  polynomial). This is the formula meant to seed the Jₙ generalization —
+  as-is, the error propagates into every derived term. **Fix path**: rebuild
+  from the `DVu1`..`DVu4` direct-differentiation cells in the same
+  notebook, which are correct by construction (plain calculus, sympy
+  reproduces them exactly), then re-derive Qᵢ from those rather than the
+  Legendre-recursion shortcut.
+- **The general-n radial term (3_Oblateness_Expansions.nb) is malformed and
+  incomplete.** `LegendreP[z/r, {i,2,n}]` has the `Sum`'s own iterator
+  pasted into the wrong argument slot (should be `LegendreP[i, z/r]`), and
+  the term is missing the `R^i` equatorial-radius factor entirely —
+  dimensionally inconsistent with paper Eq. (2)'s `(R/r)ⁿ`.
+- **`2_Oblateness_Verifications.nb`'s alternate Qᵢ construction is also
+  unvalidated** — checked the same way, it likewise retains an uncancelled
+  `(r²−z²)` term. It has not been updated since 2021-07-23, predating the
+  2026-03-28 revision to the other two notebooks, so it may simply be
+  stale rather than a second independent confirmation of anything.
+- **No integrated closed form exists** — the derivation currently only
+  reaches derivative-level quantities (dτ/dE, dQᵢ/dE-equivalent), not the
+  paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) via the Λ_p^{kn}
+  transcendental-function machinery, generalized to arbitrary n.
+- **No numerical validation of any kind** — the paper validates its J₂–J₄
+  solution against direct numerical integration to ~10⁻⁴–10⁻⁷ relative
+  accuracy (bilinear relation check, Eq. 10); nothing equivalent exists
+  here for any n, fixed or general.
+- Full defect writeup, sympy evidence, and the associated performance/
+  structure findings are also captured in issues #1–#13 on this repo's
+  tracker (all filed 2026-07-26).
+
+## 10. Dependencies
+
+- **Source paper**: Sellamuthu & Sharma 2018 (DOI 10.2514/1.A34076) — the
+  n=2,3,4 closed forms this project generalizes and validates against.
+  Related lineage: Saji/Sellamuthu/Sharma (J2 short-term predictions) and
+  Smibi/Sellamuthu/Sharma (J2 via eccentric anomaly) — same author group,
+  same underlying KS methodology.
+- **`KSROP` (sibling repo under `GitHub\`)** — production Fortran
+  implementation of the fixed J₂–J₄ theory this repo generalizes
+  (`src/Legendre.F` embeds the same Burkardt `p_polynomial_value` Legendre
+  routine used conceptually here). No code is shared between the two repos
+  today; a validated general-n result here would be the natural candidate
+  for a future KSROP port.
+- Mathematica (notebooks last saved from versions 10.0 and 13.2) or Wolfram
+  Engine — the only toolchain dependency; no package manifest exists since
+  there is no compiled/interpreted code.
