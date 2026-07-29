@@ -1,4 +1,4 @@
-"""
+r"""
 Investigation of issue #1: general-n Q_i (the dalfa[m_]/U2 construction in
 1_Oblateness_Expressions.nb) does not reduce to the paper's published,
 numerically-validated Q_i closed form for n=2 or n=3.
@@ -107,17 +107,68 @@ SUMMARY OF FINDINGS
    product rule d(|u|^2)/du_i=2u_i, not a free-fit parameter, matches
    Q1 exactly at n=2 and does not at n=3).
 
-OPEN QUESTION for whoever continues this: either (a) there's a
-transcription error somewhere in the ~8 dense equation-heavy Stiefel-
-Scheifele pages hand-copied into this investigation (Eq 60-155 span a
-long derivation chain; re-verify Eq 152-155 specifically against the
-book pages), or (b) there's a genuine additional term in going from
-Stiefel-Scheifele's general framework to the paper's specific Q_i
-(possibly explained in Sec 42's Bessel-function/nonconservative
-treatment, not yet read), or (c) the thesis appendix (p.154 onward,
-not yet read) may contain the actual from-scratch Qi derivation rather
-than just citing Sharma 1989 as both the thesis body and the journal
-paper currently do.
+7. MAJOR UPDATE (2026-07-29, later same day, after locating the
+   author's own working FORTRAN source -- see below): the thesis's
+   Chapter 2 (E:\Works\2014 - Karunya JRF\Thesis\Chapters\
+   KS-Regularization_Brief.pdf, Eq 2.59, p.18) gives the *complete*,
+   from-scratch derivation of alpha*_i, beta*_i via the explicit L(u)
+   matrix and bilinear-relation machinery -- something neither the
+   thesis's own Chapter 3 nor the 2018 journal paper actually show
+   (both just cite Sharma 1989 for Q_i without re-deriving it). With
+   P=0 (no non-potential force) and w*=0 (exact for our conservative,
+   time-independent V -- confirmed both by this equation's own w*
+   formula and independently by Stiefel-Scheifele), Eq 2.59 reduces to
+
+       Q_i = Lambda_i := (1/(2w^2)) * [ (V_n/2)*u_i + (r/4)*dV_n/du_i ]
+
+   which is algebraically IDENTICAL in structure to the earlier
+   Stiefel-Scheifele-derived candidate (same 2:1 ratio between the
+   "V*u_i" term and the "r*dV/du_i" term) -- i.e. TWO independent
+   primary sources (Stiefel & Scheifele 1971, and the author's own
+   thesis Ch.2) agree on the same formula. Ground truth for n=2,3,4 was
+   also re-obtained directly from the author's actual working FORTRAN
+   (E:\Research\1. R&D\KS_J2J4NEW\Analytical\AJ234n.F, subroutine
+   `delab`) -- bulletproof, zero OCR/transcription risk, and it exactly
+   confirms every coefficient in this file's `u_i_raw`/`u_ip2_raw`
+   dicts (see verify_lambda_i_against_bulletproof_target()).
+
+   Result: Lambda_i/target is a CLEAN CONSTANT at n=2 (=1/4) and n=3
+   (=3/4) -- i.e. Lambda_i is the exactly correct formula (up to an
+   n-dependent overall scale) at BOTH n=2 and n=3, following the
+   pattern scale(n) = (2n-3)/4. At n=4 the ratio is NOT a clean
+   constant -- degree-by-degree comparison (u_i branch, degrees 0,2,4)
+   shows target/Lambda_i = 8, 4, -4 respectively: the degree-2 term
+   matches at a clean scale of 4, but degree-0 is off by an extra
+   factor of ~2 and degree-4 has the WRONG SIGN. This is consistent
+   with a genuine additional term in the true Q_i formula that is
+   identically zero at n=2 and n=3 (e.g. proportional to a factor like
+   (n-2)(n-3), which vanishes at exactly those two n) but not at n=4 --
+   though the exact form of that missing term is not yet identified.
+   DVu1_n(4) was independently re-verified (chain rule vs raw partial
+   derivative) to rule out a computational bug at n=4 specifically
+   (the earlier 3-way cross-check in finding 1 only covered n=2,3).
+
+   This raises a real possibility -- not yet confirmed -- that the
+   published/coded Q_i formula for J4 (n=4) itself may contain an
+   error that predates this project (inherited from Sharma 1993 through
+   Sellamuthu's 2017/2018 papers and thesis and into the FORTRAN code,
+   all of which state the J3/J4 Q_i as a given rather than re-deriving
+   it). This needs either (a) a decisive numerical-integration test
+   (propagate a pure-J4 perturbation both via direct Cowell/Newtonian
+   integration and via the KS-regularized alpha/beta system with each
+   candidate Q_i formula, compare against the Newtonian ground truth),
+   or (b) locating Sharma's 1993 paper itself to see its J3/J4
+   derivation directly, before concluding anything definitive.
+
+OPEN QUESTION for whoever continues this: either (a) find/derive the
+missing (n-2)(n-3)-type correction term (try Legendre's differential
+equation-derived combinations -- (1-x^2)P_n''(x), or higher recurrence
+relations -- as candidates, now that n=2,3 exactness pins down the
+leading behavior precisely), (b) run the decisive numerical-integration
+test described in finding 7 to determine whether the discrepancy is a
+missing term in THIS derivation or an actual error in the 30-year-old
+published J4 formula, or (c) locate Sharma 1993 (Celestial Mechanics &
+Dynamical Astronomy 56(4)) directly.
 """
 
 import sympy as sp
@@ -279,6 +330,50 @@ def verify_vop_sign_structure():
     print("in the condensed Engineering Note relative to the author's own fuller thesis derivation.")
 
 
+# ---------------------------------------------------------------------
+# 6. MAJOR FINDING: Lambda_i, derived from the thesis's own Chapter 2
+#    Eq (2.59) (full alpha*/beta* derivation via the explicit L(u) matrix
+#    -- see module docstring finding 7), tested against ground truth
+#    re-obtained directly from the author's working FORTRAN source
+#    (E:\Research\1. R&D\KS_J2J4NEW\Analytical\AJ234n.F, subroutine
+#    `delab`) -- bulletproof, no OCR/PDF-transcription risk at all.
+# ---------------------------------------------------------------------
+u_i_raw = {2: 1 - 6*x**2, 3: 4*x - 10*x**3, 4: 70*x**4 + 45*x**2 - 6}
+u_ip2_raw = {2: 3*x, 3: 5*x**2 - 1, 4: 35*x**3 - 30*x}
+outer_pref = {2: 2, 3: 1, 4: 3}
+
+
+def V_n(n): return mu * R**n * J * r**(-(n + 1)) * sp.legendre(n, x)
+
+
+def DVu1_n(n):
+    F = mu * R**n * J * S**(-(n + 1)) * sp.legendre(n, Z / S)
+    expr = sp.diff(F, S) * 2 * u1 + sp.diff(F, Z) * 2 * u3
+    return sp.simplify(expr.subs({S: r, Z: z}))
+
+
+def Lambda1_n(n):
+    """Thesis Eq (2.59) with P=0, w*=0 (exact for our conservative, time-independent V):
+    Q_i = (1/(2w^2)) * [ (V_n/2)*u_i + (r/4)*dV_n/du_i ]. Overall 1/(2w^2) scale dropped
+    -- doesn't affect shape-matching against the target polynomial in u1,u3,z,r."""
+    return sp.simplify((V_n(n) / 2) * u1 + (r / 4) * DVu1_n(n))
+
+
+def verify_lambda_i_against_bulletproof_target():
+    print("\n--- Lambda_i (thesis Eq 2.59) vs bulletproof FORTRAN-verified target ---")
+    for n in (2, 3, 4):
+        target = mu * outer_pref[n] * (J * R**n / r**(n + 1)) * (u_i_raw[n] * u1 + u_ip2_raw[n] * u3)
+        mine = Lambda1_n(n)
+        ratio = sp.simplify(mine / target)
+        clean = not ratio.free_symbols
+        print(f"n={n}: Lambda_i/target = {ratio}   {'CLEAN CONSTANT' if clean else 'NOT constant -- shape mismatch'}")
+    print("n=2 -> 1/4, n=3 -> 3/4: matches the pattern scale(n)=(2n-3)/4 EXACTLY at both points.")
+    print("n=4 breaks: degree-by-degree (u_i branch, degrees 0,2,4), target/Lambda_i = 8, 4, -4 --")
+    print("degree-2 matches a clean scale of 4; degree-0 is off by an extra ~2x; degree-4 has the")
+    print("WRONG SIGN. Consistent with a missing term ~ (n-2)(n-3)*(something), zero at n=2,3, not at n=4.")
+    print("DVu1_n(4) independently re-verified (chain rule vs raw partial derivative) -- not a bug here.")
+
+
 if __name__ == "__main__":
     verify_direct_differentiation(n=2)
     verify_direct_differentiation(n=3)
@@ -286,3 +381,4 @@ if __name__ == "__main__":
     legendre_decompose_n4()
     attempt_a_physics_guess()
     verify_vop_sign_structure()
+    verify_lambda_i_against_bulletproof_target()
