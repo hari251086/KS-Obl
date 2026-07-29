@@ -21,10 +21,12 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: derivation in progress. Issue #1's u_{i+2} branch is fixed
-(n=2,3); its u_i branch and issue #2 remain open after a deep
-investigation that ruled out five candidate general-n formulas.** See
-§8 and `ALGORITHM.md` §9.
+**Status: derivation in progress. Issue #1's Qᵢ formula is now confirmed
+exact at n=2 and n=3 (via a from-scratch derivation independently
+sourced two ways) — n=4 has a specific, well-characterized discrepancy
+that may indicate a 30-year-old error in the published/coded J4
+formula itself, not yet confirmed. Issue #2 remains open.** See §8 and
+`ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -104,18 +106,29 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 
 ## 8. Known Issues / Limitations
 
-- **Issue #1 partially resolved, partially open** — see the issue #1
-  discussion thread and `analysis/qi_general_n_investigation.py` for the
-  full derivation record:
+- **Issue #1 — Qᵢ confirmed exact at n=2,3; n=4 has a specific, precisely
+  characterized discrepancy** — see the issue #1 discussion thread and
+  `analysis/qi_general_n_investigation.py` for the full derivation record:
   - u_{i+2} branch of the `dalfa[m_]`/`U2` construction is confirmed
     correct up to a constant divisor `-(2n-3)`, verified exact at n=2,3
     (n=4 not yet confirmed).
-  - u_i branch remains open. Five independent derivation attempts —
-    including one sourced to the actual regularized KS perturbed-motion
-    equations in Stiefel & Scheifele's *Linear and Regular Celestial
-    Mechanics* (1971) — all reproduce n=2 (sometimes n=3) and then fail
-    at the next n tested, indicating the true general-n formula needs
-    more structure than a 2-parameter fit captures.
+  - u_i branch: the correct formula was located via the author's own
+    thesis (Ch.2, Eq 2.59 — a complete from-scratch derivation via the
+    explicit L(u) KS matrix, independently corroborated by Stiefel &
+    Scheifele's *Linear and Regular Celestial Mechanics* (1971)). Tested
+    against ground truth re-verified directly from the author's working
+    FORTRAN source (`AJ234n.F`, not OCR/PDF-derived), this formula
+    matches the published Qᵢ **exactly** at n=2 (scale 1/4) and n=3
+    (scale 3/4) — fitting the pattern `scale(n) = (2n-3)/4` precisely.
+    At n=4 the match breaks specifically in the highest-degree term
+    (wrong sign), consistent with a missing correction term that
+    vanishes at n=2,3 but not at n=4 — raising a real, unconfirmed
+    possibility that the published/coded J4 formula itself has a
+    longstanding error inherited from Sharma 1993 through every
+    subsequent paper, thesis, and code that cites it without
+    re-deriving it. A decisive numerical-integration test (Cowell vs.
+    KS-regularized propagation under each candidate J4 formula) would
+    settle this but hasn't been run yet.
   - **Bonus finding**: the published 2018 AIAA journal paper's Eq (3) is
     missing a minus sign (`dβᵢ/dE`) relative to the author's own PhD
     thesis (Ch.3, Eq 3.4) — the thesis should be treated as the more
@@ -136,15 +149,20 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 
 ## 9. Version History
 
-- **2026-07-29** — Deep investigation of issue #1's general-n Qᵢ defect.
-  Fixed and verified the u_{i+2} branch (constant divisor `-(2n-3)`,
-  exact at n=2,3). u_i branch remains open after five independent
-  derivation attempts, one sourced to Stiefel & Scheifele's regularized
-  KS perturbed-motion equations, recorded reproducibly in the new
-  `analysis/qi_general_n_investigation.py`. Along the way, found and
-  documented a sign erratum in the published 2018 AIAA journal paper
-  relative to the author's own PhD thesis. Full findings posted to
-  issue #1.
+- **2026-07-29** — Deep investigation of issue #1's general-n Qᵢ defect,
+  in two passes. First pass: fixed and verified the u_{i+2} branch
+  (constant divisor `-(2n-3)`, exact at n=2,3); found and documented a
+  sign erratum in the published 2018 AIAA journal paper relative to the
+  author's own PhD thesis. Second pass, after locating the thesis's
+  Chapter 2 (full from-scratch Qᵢ derivation via the explicit L(u)
+  matrix, Eq 2.59) and the author's actual working FORTRAN source
+  (`AJ234n.F`, bulletproof ground truth for n=2,3,4): confirmed the
+  u_i branch formula is **exactly correct at n=2 and n=3**, with n=4
+  showing a specific, well-characterized discrepancy (wrong sign in
+  the highest-degree term) that may indicate a 30-year-old error in
+  the published/coded J4 formula itself — not yet confirmed. All
+  findings recorded reproducibly in `analysis/qi_general_n_investigation.py`
+  and posted to issue #1 (two comments).
 - **2026-07-26** — Repo created. Three existing derivation notebooks
   (originally developed at `E:\Research\1. R&D\KS_Obl`, dated 2021-07 through
   2026-03) brought under version control for the first time. `README.md` and
@@ -173,10 +191,17 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   Sciences). Chapter 3 is the fuller derivation underlying the condensed
   2018 AIAA Engineering Note above and should be treated as more
   authoritative when the two disagree (see §8's sign-erratum finding).
+  Chapter 2 (`Thesis\Chapters\KS-Regularization_Brief.pdf`, Eq 2.59) has
+  the complete from-scratch Qᵢ derivation neither Chapter 3 nor the 2018
+  paper show — the primary source for the u_i branch fix in §8.
 - **Stiefel, E. L., and Scheifele, G.**, *Linear and Regular Celestial
   Mechanics*, Springer-Verlag, 1971 — the foundational KS-regularization
   text; Sec 38-42 give the general regularized perturbed-motion equations
   this project's derivation attempts are grounded in.
+- **Author's working FORTRAN implementation** — `E:\Research\1. R&D\
+  KS_J2J4NEW\Analytical\AJ234n.F` (subroutine `delab`) — the actual J2+
+  J3+J4 analytical solution code, used as bulletproof (non-OCR) ground
+  truth for the Qᵢ investigation in §8.
 - **`KSROP` (sibling repo under `GitHub\`)** — implements J₂–J₄ oblateness
   in production Fortran today (`src/Legendre.F`, `driver_KS.F`). Once the
   general-n derivation here is validated, KSROP is the natural target for
