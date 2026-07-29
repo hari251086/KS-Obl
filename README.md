@@ -21,8 +21,10 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: derivation in progress, with two confirmed-critical bugs blocking
-further generalization.** See §8 and `ALGORITHM.md` §9.
+**Status: derivation in progress. Issue #1's u_{i+2} branch is fixed
+(n=2,3); its u_i branch and issue #2 remain open after a deep
+investigation that ruled out five candidate general-n formulas.** See
+§8 and `ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -40,10 +42,14 @@ KS-Obl/
 │                                       as a cross-check (last touched
 │                                       2021-07-23, predates the 2026-03-28
 │                                       revision to the other two notebooks)
-└── 3_Oblateness_Expansions.nb       — KS↔Cartesian trig expansion in the
-                                        regular-element ansatz; the only
-                                        existing attempt at a general-n
-                                        dτ/dE radial term
+├── 3_Oblateness_Expansions.nb       — KS↔Cartesian trig expansion in the
+│                                       regular-element ansatz; the only
+│                                       existing attempt at a general-n
+│                                       dτ/dE radial term
+└── analysis/
+    └── qi_general_n_investigation.py — sympy, self-verifying record of the
+                                         issue #1 general-n Qᵢ derivation
+                                         investigation (run directly; see §6)
 ```
 
 No compiled source, tests, or data directories exist — this is a symbolic
@@ -74,13 +80,16 @@ overwrite a variable with an unrelated value.
 
 ## 6. Testing
 
-No automated test suite exists yet. The closest thing to verification
-performed so far was a manual computer-algebra cross-check (sympy, outside
-this repo) of the notebooks' generalized-n formulas against the source
-paper's own published, numerically-validated J₂/J₃ closed forms — it found
-the two defects tracked as issues #1 and #2 (§8). Turning that check into a
-repeatable, in-repo verification step (rather than a one-off manual pass) is
-tracked as issue #7.
+No automated test suite exists yet, but `analysis/qi_general_n_investigation.py`
+is a repeatable, in-repo, self-verifying sympy script (run with
+`py -3 analysis/qi_general_n_investigation.py`, requires `pip install sympy`)
+recording the issue #1 general-n Qᵢ investigation: it verifies direct
+differentiation three independent ways, checks the existing `U2`
+construction's branches against the paper's published n=2,3,4 closed
+forms, and reproduces the variation-of-parameters sign-structure proof
+sourced to Stiefel & Scheifele (1971). It is a derivation record, not a
+regression suite — turning this into ongoing CI-style verification is
+still tracked as issue #7.
 
 ## 7. Inputs & Outputs
 
@@ -95,14 +104,25 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 
 ## 8. Known Issues / Limitations
 
-- **Two critical, confirmed defects block the Jₙ generalization** — see
-  `ALGORITHM.md` §9 for the full derivation and computer-algebra evidence:
-  - Issue #1 — the generalized Qᵢ construction (`dalfa[m_]`/`U2` in
-    `1_Oblateness_Expressions.nb`) does not reduce to the paper's own
-    published, numerically-validated Q_i for n=2 or n=3.
-  - Issue #2 — the only existing attempt at a general-n dτ/dE radial term
-    (`3_Oblateness_Expansions.nb`) has a malformed `LegendreP` call and is
-    missing the equatorial-radius factor R^n.
+- **Issue #1 partially resolved, partially open** — see the issue #1
+  discussion thread and `analysis/qi_general_n_investigation.py` for the
+  full derivation record:
+  - u_{i+2} branch of the `dalfa[m_]`/`U2` construction is confirmed
+    correct up to a constant divisor `-(2n-3)`, verified exact at n=2,3
+    (n=4 not yet confirmed).
+  - u_i branch remains open. Five independent derivation attempts —
+    including one sourced to the actual regularized KS perturbed-motion
+    equations in Stiefel & Scheifele's *Linear and Regular Celestial
+    Mechanics* (1971) — all reproduce n=2 (sometimes n=3) and then fail
+    at the next n tested, indicating the true general-n formula needs
+    more structure than a 2-parameter fit captures.
+  - **Bonus finding**: the published 2018 AIAA journal paper's Eq (3) is
+    missing a minus sign (`dβᵢ/dE`) relative to the author's own PhD
+    thesis (Ch.3, Eq 3.4) — the thesis should be treated as the more
+    authoritative source when the two disagree.
+- Issue #2 — the only existing attempt at a general-n dτ/dE radial term
+  (`3_Oblateness_Expansions.nb`) has a malformed `LegendreP` call and is
+  missing the equatorial-radius factor R^n. Not yet investigated further.
 - **No closed-form (integrated) general-n solution exists yet** — the
   notebooks currently only reach the derivative-level (dτ/dE, dQᵢ) forms,
   not the paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) solution.
@@ -116,6 +136,15 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 
 ## 9. Version History
 
+- **2026-07-29** — Deep investigation of issue #1's general-n Qᵢ defect.
+  Fixed and verified the u_{i+2} branch (constant divisor `-(2n-3)`,
+  exact at n=2,3). u_i branch remains open after five independent
+  derivation attempts, one sourced to Stiefel & Scheifele's regularized
+  KS perturbed-motion equations, recorded reproducibly in the new
+  `analysis/qi_general_n_investigation.py`. Along the way, found and
+  documented a sign erratum in the published 2018 AIAA journal paper
+  relative to the author's own PhD thesis. Full findings posted to
+  issue #1.
 - **2026-07-26** — Repo created. Three existing derivation notebooks
   (originally developed at `E:\Research\1. R&D\KS_Obl`, dated 2021-07 through
   2026-03) brought under version control for the first time. `README.md` and
@@ -139,6 +168,15 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   of KS elements"; Smibi, Sellamuthu & Sharma — "An Analytical Theory with
   Respect to the Earth's Zonal Harmonic Term J2 in Terms of Eccentric
   Anomaly for Short-Term Orbit Predictions."
+- **Author's PhD thesis** — Sellamuthu, H., "Regularized Astrodynamics
+  using Kustaanheimo-Stiefel Space" (Karunya Institute of Technology and
+  Sciences). Chapter 3 is the fuller derivation underlying the condensed
+  2018 AIAA Engineering Note above and should be treated as more
+  authoritative when the two disagree (see §8's sign-erratum finding).
+- **Stiefel, E. L., and Scheifele, G.**, *Linear and Regular Celestial
+  Mechanics*, Springer-Verlag, 1971 — the foundational KS-regularization
+  text; Sec 38-42 give the general regularized perturbed-motion equations
+  this project's derivation attempts are grounded in.
 - **`KSROP` (sibling repo under `GitHub\`)** — implements J₂–J₄ oblateness
   in production Fortran today (`src/Legendre.F`, `driver_KS.F`). Once the
   general-n derivation here is validated, KSROP is the natural target for
