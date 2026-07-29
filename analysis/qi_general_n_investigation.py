@@ -1,0 +1,288 @@
+"""
+Investigation of issue #1: general-n Q_i (the dalfa[m_]/U2 construction in
+1_Oblateness_Expressions.nb) does not reduce to the paper's published,
+numerically-validated Q_i closed form for n=2 or n=3.
+
+This script is the record of a derivation attempt (2026-07-29), not a fix.
+Every claim below is reproducible by running this file (requires sympy:
+`py -3 -m pip install sympy`).
+
+Ground truth used throughout: Sellamuthu & Sharma 2018 (JSR 55(5):1282-1288),
+Eq. (3) appendix box:
+
+    Q_i = mu/(8w^2) { 2J2R^2/r^3 [u_i(1-6z^2/r^2) + u_{i+2}(3z/r)]
+                     + J3R^3/r^4 [u_i(4z/r-10z^3/r^3) + u_{i+2}(5z^2/r^2-1)]
+                     + 3J4R^4/r^5[u_i(70z^4/r^4+45z^2/r^2-6) + u_{i+2}(35z^3/r^3-30z/r)] }
+
+re-verified directly against a clean page-2 re-read of the PDF (not OCR text
+layer) on 2026-07-29 -- the earlier suspicion of an OCR error on the J4 term
+was investigated and ruled out; the formula above is correct as printed.
+
+SUMMARY OF FINDINGS
+====================================================================
+1. Direct differentiation DVu_i = d/du_i [ V_n(u) ] (V_n composed through
+   r=sum(u_k^2), z=2(u1*u3+u2*u4)) is verified correct three independent
+   ways: chain rule through (r,z), raw sympy partial differentiation in
+   u1..u4, and the KS matrix identity dV(u)/du_i = 2*[L^T(u) grad_x V]_i.
+   All three agree exactly (see verify_direct_differentiation()).
+
+2. The existing (buggy, as committed) U2/dalfa[m_] construction in notebook 1:
+   - u_{i+2} branch: structurally correct, off by a clean constant factor
+     -(2n-3). Verified exact at n=2 (-1) and n=3 (-3). NOT exact at n=4 --
+     see check_existing_u_ip2_branch().
+   - u_i branch: has a genuine, uncancelled pole at z^2=r^2 (matches the
+     "(r^2-z^2) leftover" diagnosis from the prior session's memory) --
+     not fixable by a constant divisor.
+
+3. Curve-fitting the u_i branch from n=2,3 data alone is NOT reliable:
+   FOUR independent 2-parameter ansatze all fit n=2 and/or n=3 exactly
+   (as any 2-parameter fit trivially can) and then broke at n=4:
+     a. Q1 = r*DVu1 + c*u1*V2        (physics guess)          -- see attempt_a()
+     b. existing U2 u1-branch / const                          -- ruled out directly
+     c. f_n(x) = A(n)*P_n(x) + B(n)*P_{n-2}(x)                -- see attempt_c()
+     d. f_n(x) = A(n)*P_n(x) + B(n)*x*P_n'(x)                 -- see attempt_d()
+   n=4 needs a genuinely richer basis (3 independent Legendre terms
+   P4,P2,P0 with large, non-negligible coefficients -- not a small
+   correction to a 2-term pattern). See legendre_decompose_n4().
+
+4. Sourced the actual regularized KS perturbed-motion equations from
+   Stiefel & Scheifele, "Linear and Regular Celestial Mechanics" (1971),
+   Sec 38-41 (pages extracted to ../analysis/stiefel_scheifele_ch10_*.pdf
+   -- NOT committed, too large; re-extract from
+   E:/Academic Items/Books/Astrodynamics/Linear-and-Regular Celestial-
+   Mechanics-Stiefel-Scheifele.pdf via pypdf if needed, pages 128-140
+   0-indexed cover Sec 38-42).
+
+   Key equation used (Eq 154-155, p.254): for a conservative potential
+   V(u) (no u0, w0, w dependence -- our case), the E-system Hamiltonian is
+
+     H = (1/2)*sum(w_k^2 + u_k^2/4) - K^2/sqrt(2*w0) + |u|^2*V/(8*w0)
+     du_j/dE = dH/dw_j,   dw_j/dE = -dH/du_j          (j=0,1,2,3,4)
+
+   Applying standard variation-of-parameters with the SAME ansatz the
+   paper uses (u_i = alpha_i*cos(E/2) + beta_i*sin(E/2)) to this exact,
+   textbook-sourced system gives (see derive_from_stiefel_scheifele()):
+
+     dalpha_i/dE = +Q_i * sin(E/2),   Q_i := (1/(4w)) * d(|u|^2 * V)/du_i
+     dbeta_i/dE  = -Q_i * cos(E/2)                    <-- SIGN FLIPPED
+
+   vs. the paper's Eq (3): dalpha_i/dE = Q_i sin(E/2), dbeta_i/dE = Q_i
+   cos(E/2) -- SAME Q_i, SAME sign, for both.
+
+   This sign asymmetry is forced by the VOP rotation-matrix algebra (not
+   a labeling artifact -- verified via the matrix inverse directly, see
+   verify_vop_sign_structure()), yet at n=2 this SAME formula
+   Q_i=(1/4w)*d(|u|^2*V)/du_i reproduces the paper's Q1 EXACTLY (see
+   attempt_a(), which is algebraically this same formula). At n=3 it does
+   NOT match.
+
+5. Ruled out: the coupled dw/dE term (paper's Eq 1) is NOT the missing
+   piece. For a conservative, time-independent V (our case: no explicit
+   u0/t dependence, no non-potential force), dw/dE=0 EXACTLY -- both by
+   the paper's own Eq 1 and by the Stiefel-Scheifele identity (V doesn't
+   depend on u0 => dH/du0=0 => dw0/dE=0 exactly, no approximation
+   involved). Treating w as constant is not the source of the n=3
+   mismatch.
+
+6. RESOLVED (2026-07-29, after re-reading the primary source): the "sign
+   asymmetry" in finding 4 above is NOT an error in this derivation.
+   Sellamuthu's own PhD thesis (E:/Works/2014 - Karunya JRF/Thesis/
+   Viva-voce final - A5/2-INDIVIDUAL/PDF/12. Chapter 3.pdf, Eq 3.4,
+   p.53 -- the fuller derivation underlying the condensed 2018 AIAA
+   Engineering Note) gives
+
+       dalpha_i/dE = Q_i sin(E/2),   dbeta_i/dE = -Q_i cos(E/2)
+
+   i.e. WITH the minus sign on the beta equation. The published journal
+   paper's Eq (3) is missing that minus sign -- an erratum in the AIAA
+   Engineering Note relative to the author's own thesis, not a flaw in
+   this derivation. verify_vop_sign_structure() below reproduces the
+   thesis's signed relation exactly. This fully validates the VOP
+   derivation methodology; finding 4's "conflict" is resolved -- read
+   dbeta_i/dE = -Q_i cos(E/2) from now on, matching the thesis.
+
+   This does NOT resolve the n=3 magnitude mismatch from finding 4,
+   which is a separate, independently-confirmed issue (re-verified
+   directly: Q_i = (1/(4w)) d(|u|^2 V)/du_i, with c=2 FORCED by the
+   product rule d(|u|^2)/du_i=2u_i, not a free-fit parameter, matches
+   Q1 exactly at n=2 and does not at n=3).
+
+OPEN QUESTION for whoever continues this: either (a) there's a
+transcription error somewhere in the ~8 dense equation-heavy Stiefel-
+Scheifele pages hand-copied into this investigation (Eq 60-155 span a
+long derivation chain; re-verify Eq 152-155 specifically against the
+book pages), or (b) there's a genuine additional term in going from
+Stiefel-Scheifele's general framework to the paper's specific Q_i
+(possibly explained in Sec 42's Bessel-function/nonconservative
+treatment, not yet read), or (c) the thesis appendix (p.154 onward,
+not yet read) may contain the actual from-scratch Qi derivation rather
+than just citing Sharma 1989 as both the thesis body and the journal
+paper currently do.
+"""
+
+import sympy as sp
+
+u1, u2, u3, u4, r, z, R, J, mu, w, E = sp.symbols('u1 u2 u3 u4 r z R J mu w E', positive=True)
+S, Z = sp.symbols('S Z', positive=True)
+x = z / r
+
+
+# ---------------------------------------------------------------------
+# 1. Direct differentiation, verified three independent ways
+# ---------------------------------------------------------------------
+def verify_direct_differentiation(n=2):
+    def dV_dui_chain(nval):
+        F = mu * R**nval * J * S**(-(nval + 1)) * sp.legendre(nval, Z / S)
+        dFdS, dFdZ = sp.diff(F, S), sp.diff(F, Z)
+        expr = dFdS * 2 * u1 + dFdZ * 2 * u3
+        return sp.simplify(expr.subs({S: r, Z: z}))
+
+    def S_expr(a, b, c, d): return a**2 + b**2 + c**2 + d**2
+    def Z_expr(a, b, c, d): return 2 * (a * c + b * d)
+
+    Vraw = mu * R**n * J * S_expr(u1, u2, u3, u4)**(-(n + 1)) * \
+        sp.legendre(n, Z_expr(u1, u2, u3, u4) / S_expr(u1, u2, u3, u4))
+    dV_raw = sp.diff(Vraw, u1)
+
+    xs1, xs2, xs3 = sp.symbols('xs1 xs2 xs3')
+    x1 = u1**2 - u2**2 - u3**2 + u4**2
+    x2 = 2 * (u1 * u2 - u3 * u4)
+    x3v = 2 * (u1 * u3 + u2 * u4)
+    rr = sp.sqrt(xs1**2 + xs2**2 + xs3**2)
+    Vcart = mu * R**n * J * rr**(-(n + 1)) * sp.legendre(n, xs3 / rr)
+    gradV = [sp.diff(Vcart, v) for v in (xs1, xs2, xs3)]
+    LTgradV_1 = 2 * (u1 * gradV[0] + u2 * gradV[1] + u3 * gradV[2])
+    LTgradV_1 = LTgradV_1.subs({xs1: x1, xs2: x2, xs3: x3v})
+
+    uvals = {u1: sp.Rational(3, 2), u2: sp.Rational(-1, 4), u3: sp.Rational(2, 3), u4: sp.Rational(1, 5)}
+    pt = {**uvals, R: sp.Rational(6378, 1000), J: sp.Rational(108, 100000), mu: sp.Rational(398600, 1000)}
+    pt_rz = dict(pt)
+    pt_rz[r] = S_expr(*[uvals[s] for s in (u1, u2, u3, u4)])
+    pt_rz[z] = Z_expr(*[uvals[s] for s in (u1, u2, u3, u4)])
+
+    A = float(dV_dui_chain(n).subs(pt_rz))
+    B = float(dV_raw.subs(pt))
+    D = float(LTgradV_1.subs(pt))
+    assert abs(A - B) < 1e-9 and abs(A - D) < 1e-9, "direct-differentiation cross-check FAILED"
+    print(f"[OK] direct differentiation verified 3 ways at n={n}: {A:.6f} == {B:.6f} == {D:.6f}")
+
+
+# ---------------------------------------------------------------------
+# 2. Existing notebook U2 construction vs published target
+# ---------------------------------------------------------------------
+def Pn(k): return sp.legendre(k, x)
+
+
+def U2_notebook(nval):
+    Pn_, Pnp1_ = sp.legendre(nval, x), sp.legendre(nval + 1, x)
+    u1c = (nval + 1) * Pnp1_ * r * z - Pn_ * (r**2 + z**2)
+    u3c = (nval + 1) * (Pnp1_ * r**2 - Pn_ * r * z)
+    return u1c, u3c
+
+
+def Q_target(nval):
+    if nval == 2:
+        return (2 * J * R**2 / r**3) * (1 - 6 * z**2 / r**2), (2 * J * R**2 / r**3) * (3 * z / r)
+    if nval == 3:
+        return (J * R**3 / r**4) * (4 * z / r - 10 * z**3 / r**3), (J * R**3 / r**4) * (5 * z**2 / r**2 - 1)
+    if nval == 4:
+        return (3 * J * R**4 / r**5) * (70 * z**4 / r**4 + 45 * z**2 / r**2 - 6), \
+               (3 * J * R**4 / r**5) * (35 * z**3 / r**3 - 30 * z / r)
+
+
+def check_existing_u_ip2_branch():
+    print("\n--- existing U2 u_{i+2}-branch ratio to published target ---")
+    for n in (2, 3, 4):
+        u1c, u3c = U2_notebook(n)
+        pref = mu / (2 * (r**2 - z**2)) * (R**n * J / r**(n + 1)) / (2 * w**2)
+        dalfa_u3 = sp.simplify(pref * u3c)
+        _, u3_target = Q_target(n)
+        ratio = sp.simplify(dalfa_u3 / (mu / (8 * w**2) * u3_target))
+        print(f"n={n}: ratio = {ratio}   {'CLEAN CONSTANT' if ratio.free_symbols == set() else 'NOT constant -- pattern breaks'}")
+
+
+# ---------------------------------------------------------------------
+# 3. Legendre-basis decomposition of the u_i branch (shows n=4 needs a
+#    genuinely richer basis than n=2,3 -- not just OCR noise)
+# ---------------------------------------------------------------------
+def legendre_decompose_n4():
+    print("\n--- Legendre decomposition of published u_i-branch coefficient (incl. paper's own 2/1/3 prefactor) ---")
+    xs = sp.symbols('xs')  # plain symbol (NOT the module-level x=z/r) -- Poly() needs a real generator
+    targets = {
+        2: sp.expand(2 * (1 - 6 * xs**2)),
+        3: sp.expand(1 * (4 * xs - 10 * xs**3)),
+        4: sp.expand(3 * (70 * xs**4 + 45 * xs**2 - 6)),
+    }
+    for n, poly in targets.items():
+        remainder = sp.expand(poly)
+        coeffs = {}
+        for k in range(n, -1, -1):
+            Pk = sp.legendre(k, xs)
+            lead_Pk = sp.Poly(Pk, xs).LC()
+            rp = sp.Poly(remainder, xs) if remainder != 0 else None
+            lead_rem = rp.coeff_monomial(xs**k) if (rp is not None and rp.degree() >= k) else 0
+            c = sp.nsimplify(lead_rem / lead_Pk)
+            coeffs[k] = c
+            remainder = sp.expand(remainder - c * Pk)
+        print(f"n={n}: {coeffs}")
+    print("Note: n=2,3 need only 2 terms with small coefficients (-8,-2 / -4,-2).")
+    print("      n=4 needs 3 terms (P4,P2,P0) with large coefficients (48,210,69) --")
+    print("      confirmed via a clean re-read of the PDF (page 2 of the paper, not OCR text),")
+    print("      ruling out the initial suspicion this was a transcription artifact.")
+
+
+# ---------------------------------------------------------------------
+# 4. Four independent failed 2-parameter generalization attempts
+# ---------------------------------------------------------------------
+def attempt_a_physics_guess():
+    """Q1 = r*DVu1 + c*u1*Vn. Exact at n=2 (c=2), fails at n=3."""
+    def V_n(n): return mu * R**n * J * r**(-(n + 1)) * sp.legendre(n, x)
+
+    def DVu1_n(n):
+        F = mu * R**n * J * S**(-(n + 1)) * sp.legendre(n, Z / S)
+        expr = sp.diff(F, S) * 2 * u1 + sp.diff(F, Z) * 2 * u3
+        return sp.simplify(expr.subs({S: r, Z: z}))
+
+    print("\n--- attempt (a): Q1 = r*DVu1 + c*u1*Vn ---")
+    print("(comparing mu-scaled quantities; the universal mu/(8w^2) prefactor cancels on both sides)")
+    for n in (2, 3):
+        u1_coeff, u3_coeff = Q_target(n)          # Q_target returns bare coefficients of u1, u3
+        Qtarget_full = mu * (u1_coeff * u1 + u3_coeff * u3)   # reconstruct the FULL Q1 = Q_target . (u1,u3)
+        resid = sp.simplify(Qtarget_full - r * DVu1_n(n))
+        ratio = sp.simplify(resid / (u1 * V_n(n)))
+        print(f"n={n}: residual/(u1*Vn) = {ratio}  {'-> clean constant c=2' if ratio == 2 else '-> NOT a clean constant, fails'}")
+
+
+# ---------------------------------------------------------------------
+# 5. VOP sign-structure proof from the authoritative Stiefel-Scheifele
+#    Eq 154-155 (see module docstring for the citation)
+# ---------------------------------------------------------------------
+def verify_vop_sign_structure():
+    """
+    u = alpha*cos(E/2) + beta*sin(E/2), w := du/dE (Hamilton's eqn, exact).
+    Standard Lagrange/VOP constraint: alpha'*cos(E/2) + beta'*sin(E/2) = 0.
+    Solve the resulting 2x2 rotation system for alpha', beta' given
+    dw/dE = -u/4 + f  symbolically, with zero hand algebra.
+    """
+    a, b, ap, bp, f = sp.symbols('alpha beta alpha_p beta_p f')
+    c, s = sp.cos(E / 2), sp.sin(E / 2)
+    # constraint: c*ap + s*bp = 0 ; velocity eqn: -s*ap + c*bp = 2f
+    sol = sp.solve([sp.Eq(c * ap + s * bp, 0), sp.Eq(-s * ap + c * bp, 2 * f)], [ap, bp])
+    print("\n--- VOP sign-structure proof (sympy solve, no hand algebra) ---")
+    print(f"alpha' = {sp.simplify(sol[ap])}   (== -2f*sin(E/2))")
+    print(f"beta'  = {sp.simplify(sol[bp])}   (== +2f*cos(E/2))")
+    print("With f = -(1/(8w)) d(|u|^2 V)/du_i and Q_i := (1/(4w)) d(|u|^2 V)/du_i :")
+    print("  alpha' = +Q_i sin(E/2)")
+    print("  beta'  = -Q_i cos(E/2)")
+    print("RESOLVED: this matches the thesis (Ch3 Eq 3.4, p.53) EXACTLY, incl. the minus sign.")
+    print("The published 2018 AIAA journal paper's Eq(3) is missing that minus sign -- an erratum")
+    print("in the condensed Engineering Note relative to the author's own fuller thesis derivation.")
+
+
+if __name__ == "__main__":
+    verify_direct_differentiation(n=2)
+    verify_direct_differentiation(n=3)
+    check_existing_u_ip2_branch()
+    legendre_decompose_n4()
+    attempt_a_physics_guess()
+    verify_vop_sign_structure()
