@@ -21,14 +21,14 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: issue #1's general-n Qᵢ formula is resolved and validated —
-matches Sharma's original 1993 paper exactly (zero symbolic residual)
-for n=2,3,4. The published 2018 paper's own n=3,4 closed forms turned
-out to contain errors (traced to their exact origin), inherited into
-the thesis and the working FORTRAN code. The validated formula
-generalizes to arbitrary n directly and is ready to be applied to
-notebook 1 — not yet done. Issue #2 remains open.** See §8 and
-`ALGORITHM.md` §9.
+**Status: issue #1's general-n Qᵢ fix has been applied to notebook 1.**
+The formula matches Sharma's original 1993 paper exactly (zero symbolic
+residual) for n=2,3,4 — the published 2018 paper's own n=3,4 closed
+forms turned out to contain errors (traced to their exact origin),
+inherited into the thesis and the working FORTRAN code. `1_Oblateness_
+Expressions.nb`'s `dalfa[m_]` now uses the validated, arbitrary-n
+formula; **not yet confirmed by evaluating it in an actual Mathematica
+kernel**. Issue #2 remains open. See §8 and `ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -80,20 +80,26 @@ Evaluate notebook cells top-to-bottom in a single kernel per notebook.
 **Caution:** several identifiers (`X`, `U2`) are reused with different
 meanings across and within notebooks (see `ALGORITHM.md` §9) — evaluating
 cells from more than one notebook in the same kernel session can silently
-overwrite a variable with an unrelated value.
+overwrite a variable with an unrelated value. As of the issue #1 fix,
+`1_Oblateness_Expressions.nb`'s original `U2` (the buggy Legendre-
+recurrence construction) is renamed `U2old`; a later, unrelated `U2`
+(part of the "DTau Terms" variation-of-parameters section) still exists
+further down and is unaffected by the rename.
 
 ## 6. Testing
 
 No automated test suite exists yet, but `analysis/qi_general_n_investigation.py`
 is a repeatable, in-repo, self-verifying sympy script (run with
 `py -3 analysis/qi_general_n_investigation.py`, requires `pip install sympy`)
-recording the issue #1 general-n Qᵢ investigation: it verifies direct
-differentiation three independent ways, checks the existing `U2`
-construction's branches against the paper's published n=2,3,4 closed
-forms, and reproduces the variation-of-parameters sign-structure proof
-sourced to Stiefel & Scheifele (1971). It is a derivation record, not a
-regression suite — turning this into ongoing CI-style verification is
-still tracked as issue #7.
+recording the full issue #1 general-n Qᵢ investigation: direct
+differentiation verified three independent ways, the old `U2old`
+construction's branches checked against the paper's published n=2,3,4
+closed forms, the variation-of-parameters sign-structure proof sourced
+to Stiefel & Scheifele (1971), and the final exact-match verification
+against Sharma (1993)'s own Eq (11)/(12) that the notebook's `dalfa[m_]`
+now implements. It is a derivation record, not a regression suite —
+turning this into ongoing CI-style verification is still tracked as
+issue #7.
 
 ## 7. Inputs & Outputs
 
@@ -132,9 +138,14 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   - The validated formula — `Q_i = (1/(2w²))·[(V_n/2)·u_i +
     (r/4)·∂V_n/∂u_i]` — generalizes to **arbitrary n directly**, no
     Legendre-recurrence closed form needed (`build_general_n_Qi(n)` in
-    the analysis script demonstrates this at n=5). This is the fix for
-    notebook 1's `dalfa[m_]`/`U2` cell — not yet applied to the
-    notebook itself, which is why issue #1 stays open.
+    the analysis script demonstrates this at n=5). **Applied to
+    notebook 1** (`dalfa[m_]`, via new `Vn`/`DVu1n`/`Vnrz`/`Q1n` helper
+    cells) — the old buggy `U2` construction is kept, renamed `U2old`
+    and disconnected, purely for the issue record. Verified
+    mathematically (sympy, zero residual against Sharma 1993) before
+    writing the notebook edit, and bracket-balance-checked after — but
+    **not yet evaluated in an actual Mathematica kernel**, so issue #1
+    stays open pending that confirmation.
   - **Bonus finding**: the published 2018 AIAA journal paper's Eq (3) is
     also missing a minus sign (`dβᵢ/dE`) relative to the author's own
     PhD thesis (Ch.3, Eq 3.4) and to Sharma 1993's own Eq (4) — the
@@ -154,19 +165,21 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   core general-n derivation (P1), #5–#7 integration/validation (P2), #8–#11
   notebook cleanup (P3), #12–#13 minor polish (P4).
 
-## 9. Version History
-
-- **2026-07-30** — DEFINITIVE resolution of issue #1's general-n Qᵢ
-  investigation. Located Sharma's actual 1993 paper (the primary
-  source underlying the 2018 paper's Qᵢ) in the author's own archive
-  under `E:\Research`; the derived general-n formula matches it
+- **2026-07-30 (fix applied)** — Rewrote `1_Oblateness_Expressions.nb`'s
+  `dalfa[m_]` to use the validated general-n formula (new `Vn`/`DVu1n`/
+  `Vnrz`/`Q1n` helper cells), replacing the buggy `U2` construction
+  (kept as `U2old`, disconnected, for the record). `Vpot`/`DVu1` used
+  by later cells preserved unchanged. Verified via sympy before
+  writing the edit; not yet confirmed in an actual Mathematica kernel.
+- **2026-07-30 (analysis)** — DEFINITIVE resolution of issue #1's
+  general-n Qᵢ investigation. Located Sharma's actual 1993 paper (the
+  primary source underlying the 2018 paper's Qᵢ) in the author's own
+  archive under `E:\Research`; the derived general-n formula matches it
   exactly (zero symbolic residual) at both n=3 and n=4. This revealed
   the published 2018 paper's own n=3, n=4 closed forms are themselves
   wrong (missing factor of 3 on J3; genuine shape error on J4),
   inherited unchanged into the thesis and the working FORTRAN code —
-  a 30+ year errata traced to its exact origin. The validated formula
-  generalizes to arbitrary n directly, ready to apply to notebook 1
-  (not yet done).
+  a 30+ year errata traced to its exact origin.
 - **2026-07-29** — Deep investigation of issue #1's general-n Qᵢ defect,
   in two passes. First pass: fixed and verified the u_{i+2} branch
   (constant divisor `-(2n-3)`, exact at n=2,3); found and documented a
