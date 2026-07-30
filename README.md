@@ -21,11 +21,13 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: derivation in progress. Issue #1's Qᵢ formula is now confirmed
-exact at n=2 and n=3 (via a from-scratch derivation independently
-sourced two ways) — n=4 has a specific, well-characterized discrepancy
-that may indicate a 30-year-old error in the published/coded J4
-formula itself, not yet confirmed. Issue #2 remains open.** See §8 and
+**Status: issue #1's general-n Qᵢ formula is resolved and validated —
+matches Sharma's original 1993 paper exactly (zero symbolic residual)
+for n=2,3,4. The published 2018 paper's own n=3,4 closed forms turned
+out to contain errors (traced to their exact origin), inherited into
+the thesis and the working FORTRAN code. The validated formula
+generalizes to arbitrary n directly and is ready to be applied to
+notebook 1 — not yet done. Issue #2 remains open.** See §8 and
 `ALGORITHM.md` §9.
 
 ## 2. Project Structure
@@ -106,33 +108,38 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 
 ## 8. Known Issues / Limitations
 
-- **Issue #1 — Qᵢ confirmed exact at n=2,3; n=4 has a specific, precisely
-  characterized discrepancy** — see the issue #1 discussion thread and
+- **Issue #1 — RESOLVED analytically, not yet applied to the notebook.**
+  See the issue #1 discussion thread (three comments) and
   `analysis/qi_general_n_investigation.py` for the full derivation record:
-  - u_{i+2} branch of the `dalfa[m_]`/`U2` construction is confirmed
-    correct up to a constant divisor `-(2n-3)`, verified exact at n=2,3
-    (n=4 not yet confirmed).
-  - u_i branch: the correct formula was located via the author's own
-    thesis (Ch.2, Eq 2.59 — a complete from-scratch derivation via the
-    explicit L(u) KS matrix, independently corroborated by Stiefel &
-    Scheifele's *Linear and Regular Celestial Mechanics* (1971)). Tested
-    against ground truth re-verified directly from the author's working
-    FORTRAN source (`AJ234n.F`, not OCR/PDF-derived), this formula
-    matches the published Qᵢ **exactly** at n=2 (scale 1/4) and n=3
-    (scale 3/4) — fitting the pattern `scale(n) = (2n-3)/4` precisely.
-    At n=4 the match breaks specifically in the highest-degree term
-    (wrong sign), consistent with a missing correction term that
-    vanishes at n=2,3 but not at n=4 — raising a real, unconfirmed
-    possibility that the published/coded J4 formula itself has a
-    longstanding error inherited from Sharma 1993 through every
-    subsequent paper, thesis, and code that cites it without
-    re-deriving it. A decisive numerical-integration test (Cowell vs.
-    KS-regularized propagation under each candidate J4 formula) would
-    settle this but hasn't been run yet.
+  - u_{i+2} branch of the existing `dalfa[m_]`/`U2` construction is
+    correct up to a constant divisor `-(2n-3)`, verified exact at n=2,3.
+  - u_i branch: the correct general-n formula was located via the
+    author's own thesis (Ch.2, Eq 2.59 — a complete from-scratch
+    derivation via the explicit L(u) KS matrix) and independently
+    corroborated by Stiefel & Scheifele's *Linear and Regular Celestial
+    Mechanics* (1971). **Definitively confirmed** against Sharma's
+    actual 1993 paper (the primary source the 2018 paper's Qᵢ
+    ultimately derives from) — the derived formula matches Sharma
+    1993's own Eq (11)/(12) **exactly, with zero symbolic residual**,
+    for both n=3 and n=4.
+  - **The published 2018 paper's own n=3, n=4 closed forms are wrong**:
+    n=3 is exactly 1/3 of Sharma 1993's original (a missing leading
+    factor of 3); n=4 doesn't match Sharma 1993 at any constant scale
+    at all (a genuine shape error). Both errors were inherited
+    unchanged into the thesis's Chapter 3 and the working FORTRAN
+    implementation (`AJ234n.F`) — a previously undiscovered 30+ year
+    errata now traced to its exact origin.
+  - The validated formula — `Q_i = (1/(2w²))·[(V_n/2)·u_i +
+    (r/4)·∂V_n/∂u_i]` — generalizes to **arbitrary n directly**, no
+    Legendre-recurrence closed form needed (`build_general_n_Qi(n)` in
+    the analysis script demonstrates this at n=5). This is the fix for
+    notebook 1's `dalfa[m_]`/`U2` cell — not yet applied to the
+    notebook itself, which is why issue #1 stays open.
   - **Bonus finding**: the published 2018 AIAA journal paper's Eq (3) is
-    missing a minus sign (`dβᵢ/dE`) relative to the author's own PhD
-    thesis (Ch.3, Eq 3.4) — the thesis should be treated as the more
-    authoritative source when the two disagree.
+    also missing a minus sign (`dβᵢ/dE`) relative to the author's own
+    PhD thesis (Ch.3, Eq 3.4) and to Sharma 1993's own Eq (4) — the
+    thesis and Sharma 1993 should be treated as more authoritative
+    than the 2018 journal PDF whenever they disagree.
 - Issue #2 — the only existing attempt at a general-n dτ/dE radial term
   (`3_Oblateness_Expansions.nb`) has a malformed `LegendreP` call and is
   missing the equatorial-radius factor R^n. Not yet investigated further.
@@ -149,6 +156,17 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 
 ## 9. Version History
 
+- **2026-07-30** — DEFINITIVE resolution of issue #1's general-n Qᵢ
+  investigation. Located Sharma's actual 1993 paper (the primary
+  source underlying the 2018 paper's Qᵢ) in the author's own archive
+  under `E:\Research`; the derived general-n formula matches it
+  exactly (zero symbolic residual) at both n=3 and n=4. This revealed
+  the published 2018 paper's own n=3, n=4 closed forms are themselves
+  wrong (missing factor of 3 on J3; genuine shape error on J4),
+  inherited unchanged into the thesis and the working FORTRAN code —
+  a 30+ year errata traced to its exact origin. The validated formula
+  generalizes to arbitrary n directly, ready to apply to notebook 1
+  (not yet done).
 - **2026-07-29** — Deep investigation of issue #1's general-n Qᵢ defect,
   in two passes. First pass: fixed and verified the u_{i+2} branch
   (constant divisor `-(2n-3)`, exact at n=2,3); found and documented a
@@ -202,6 +220,13 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   KS_J2J4NEW\Analytical\AJ234n.F` (subroutine `delab`) — the actual J2+
   J3+J4 analytical solution code, used as bulletproof (non-OCR) ground
   truth for the Qᵢ investigation in §8.
+- **Sharma, R. K.**, "Analytical Short-Term Orbit Predictions with J3
+  and J4 in Terms of KS Elements," *Celestial Mechanics and Dynamical
+  Astronomy* 56:503-521, 1993 — the actual primary source the 2018
+  paper's Qᵢ (and the thesis's, and the FORTRAN code's) ultimately
+  derives from, and the definitive ground truth for §8's resolution.
+  Located at `E:\Research\References\0\Publications in Orbit
+  Predictions and Space Debris\8. Short-term J3+J4.pdf`.
 - **`KSROP` (sibling repo under `GitHub\`)** — implements J₂–J₄ oblateness
   in production Fortran today (`src/Legendre.F`, `driver_KS.F`). Once the
   general-n derivation here is validated, KSROP is the natural target for
