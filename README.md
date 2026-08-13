@@ -21,8 +21,14 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: derivation in progress, with two confirmed-critical bugs blocking
-further generalization.** See §8 and `ALGORITHM.md` §9.
+**Status: issue #1's general-n Qᵢ fix has been applied to notebook 1.**
+The formula matches Sharma's original 1993 paper exactly (zero symbolic
+residual) for n=2,3,4 — the published 2018 paper's own n=3,4 closed
+forms turned out to contain errors (traced to their exact origin),
+inherited into the thesis and the working FORTRAN code. `1_Oblateness_
+Expressions.nb`'s `dalfa[m_]` now uses the validated, arbitrary-n
+formula; **not yet confirmed by evaluating it in an actual Mathematica
+kernel**. Issue #2 remains open. See §8 and `ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -40,10 +46,14 @@ KS-Obl/
 │                                       as a cross-check (last touched
 │                                       2021-07-23, predates the 2026-03-28
 │                                       revision to the other two notebooks)
-└── 3_Oblateness_Expansions.nb       — KS↔Cartesian trig expansion in the
-                                        regular-element ansatz; the only
-                                        existing attempt at a general-n
-                                        dτ/dE radial term
+├── 3_Oblateness_Expansions.nb       — KS↔Cartesian trig expansion in the
+│                                       regular-element ansatz; the only
+│                                       existing attempt at a general-n
+│                                       dτ/dE radial term
+└── analysis/
+    └── qi_general_n_investigation.py — sympy, self-verifying record of the
+                                         issue #1 general-n Qᵢ derivation
+                                         investigation (run directly; see §6)
 ```
 
 No compiled source, tests, or data directories exist — this is a symbolic
@@ -70,17 +80,26 @@ Evaluate notebook cells top-to-bottom in a single kernel per notebook.
 **Caution:** several identifiers (`X`, `U2`) are reused with different
 meanings across and within notebooks (see `ALGORITHM.md` §9) — evaluating
 cells from more than one notebook in the same kernel session can silently
-overwrite a variable with an unrelated value.
+overwrite a variable with an unrelated value. As of the issue #1 fix,
+`1_Oblateness_Expressions.nb`'s original `U2` (the buggy Legendre-
+recurrence construction) is renamed `U2old`; a later, unrelated `U2`
+(part of the "DTau Terms" variation-of-parameters section) still exists
+further down and is unaffected by the rename.
 
 ## 6. Testing
 
-No automated test suite exists yet. The closest thing to verification
-performed so far was a manual computer-algebra cross-check (sympy, outside
-this repo) of the notebooks' generalized-n formulas against the source
-paper's own published, numerically-validated J₂/J₃ closed forms — it found
-the two defects tracked as issues #1 and #2 (§8). Turning that check into a
-repeatable, in-repo verification step (rather than a one-off manual pass) is
-tracked as issue #7.
+No automated test suite exists yet, but `analysis/qi_general_n_investigation.py`
+is a repeatable, in-repo, self-verifying sympy script (run with
+`py -3 analysis/qi_general_n_investigation.py`, requires `pip install sympy`)
+recording the full issue #1 general-n Qᵢ investigation: direct
+differentiation verified three independent ways, the old `U2old`
+construction's branches checked against the paper's published n=2,3,4
+closed forms, the variation-of-parameters sign-structure proof sourced
+to Stiefel & Scheifele (1971), and the final exact-match verification
+against Sharma (1993)'s own Eq (11)/(12) that the notebook's `dalfa[m_]`
+now implements. It is a derivation record, not a regression suite —
+turning this into ongoing CI-style verification is still tracked as
+issue #7.
 
 ## 7. Inputs & Outputs
 
@@ -95,14 +114,46 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 
 ## 8. Known Issues / Limitations
 
-- **Two critical, confirmed defects block the Jₙ generalization** — see
-  `ALGORITHM.md` §9 for the full derivation and computer-algebra evidence:
-  - Issue #1 — the generalized Qᵢ construction (`dalfa[m_]`/`U2` in
-    `1_Oblateness_Expressions.nb`) does not reduce to the paper's own
-    published, numerically-validated Q_i for n=2 or n=3.
-  - Issue #2 — the only existing attempt at a general-n dτ/dE radial term
-    (`3_Oblateness_Expansions.nb`) has a malformed `LegendreP` call and is
-    missing the equatorial-radius factor R^n.
+- **Issue #1 — RESOLVED analytically, not yet applied to the notebook.**
+  See the issue #1 discussion thread (three comments) and
+  `analysis/qi_general_n_investigation.py` for the full derivation record:
+  - u_{i+2} branch of the existing `dalfa[m_]`/`U2` construction is
+    correct up to a constant divisor `-(2n-3)`, verified exact at n=2,3.
+  - u_i branch: the correct general-n formula was located via the
+    author's own thesis (Ch.2, Eq 2.59 — a complete from-scratch
+    derivation via the explicit L(u) KS matrix) and independently
+    corroborated by Stiefel & Scheifele's *Linear and Regular Celestial
+    Mechanics* (1971). **Definitively confirmed** against Sharma's
+    actual 1993 paper (the primary source the 2018 paper's Qᵢ
+    ultimately derives from) — the derived formula matches Sharma
+    1993's own Eq (11)/(12) **exactly, with zero symbolic residual**,
+    for both n=3 and n=4.
+  - **The published 2018 paper's own n=3, n=4 closed forms are wrong**:
+    n=3 is exactly 1/3 of Sharma 1993's original (a missing leading
+    factor of 3); n=4 doesn't match Sharma 1993 at any constant scale
+    at all (a genuine shape error). Both errors were inherited
+    unchanged into the thesis's Chapter 3 and the working FORTRAN
+    implementation (`AJ234n.F`) — a previously undiscovered 30+ year
+    errata now traced to its exact origin.
+  - The validated formula — `Q_i = (1/(2w²))·[(V_n/2)·u_i +
+    (r/4)·∂V_n/∂u_i]` — generalizes to **arbitrary n directly**, no
+    Legendre-recurrence closed form needed (`build_general_n_Qi(n)` in
+    the analysis script demonstrates this at n=5). **Applied to
+    notebook 1** (`dalfa[m_]`, via new `Vn`/`DVu1n`/`Vnrz`/`Q1n` helper
+    cells) — the old buggy `U2` construction is kept, renamed `U2old`
+    and disconnected, purely for the issue record. Verified
+    mathematically (sympy, zero residual against Sharma 1993) before
+    writing the notebook edit, and bracket-balance-checked after — but
+    **not yet evaluated in an actual Mathematica kernel**, so issue #1
+    stays open pending that confirmation.
+  - **Bonus finding**: the published 2018 AIAA journal paper's Eq (3) is
+    also missing a minus sign (`dβᵢ/dE`) relative to the author's own
+    PhD thesis (Ch.3, Eq 3.4) and to Sharma 1993's own Eq (4) — the
+    thesis and Sharma 1993 should be treated as more authoritative
+    than the 2018 journal PDF whenever they disagree.
+- Issue #2 — the only existing attempt at a general-n dτ/dE radial term
+  (`3_Oblateness_Expansions.nb`) has a malformed `LegendreP` call and is
+  missing the equatorial-radius factor R^n. Not yet investigated further.
 - **No closed-form (integrated) general-n solution exists yet** — the
   notebooks currently only reach the derivative-level (dτ/dE, dQᵢ) forms,
   not the paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) solution.
@@ -114,8 +165,35 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   core general-n derivation (P1), #5–#7 integration/validation (P2), #8–#11
   notebook cleanup (P3), #12–#13 minor polish (P4).
 
-## 9. Version History
-
+- **2026-07-30 (fix applied)** — Rewrote `1_Oblateness_Expressions.nb`'s
+  `dalfa[m_]` to use the validated general-n formula (new `Vn`/`DVu1n`/
+  `Vnrz`/`Q1n` helper cells), replacing the buggy `U2` construction
+  (kept as `U2old`, disconnected, for the record). `Vpot`/`DVu1` used
+  by later cells preserved unchanged. Verified via sympy before
+  writing the edit; not yet confirmed in an actual Mathematica kernel.
+- **2026-07-30 (analysis)** — DEFINITIVE resolution of issue #1's
+  general-n Qᵢ investigation. Located Sharma's actual 1993 paper (the
+  primary source underlying the 2018 paper's Qᵢ) in the author's own
+  archive under `E:\Research`; the derived general-n formula matches it
+  exactly (zero symbolic residual) at both n=3 and n=4. This revealed
+  the published 2018 paper's own n=3, n=4 closed forms are themselves
+  wrong (missing factor of 3 on J3; genuine shape error on J4),
+  inherited unchanged into the thesis and the working FORTRAN code —
+  a 30+ year errata traced to its exact origin.
+- **2026-07-29** — Deep investigation of issue #1's general-n Qᵢ defect,
+  in two passes. First pass: fixed and verified the u_{i+2} branch
+  (constant divisor `-(2n-3)`, exact at n=2,3); found and documented a
+  sign erratum in the published 2018 AIAA journal paper relative to the
+  author's own PhD thesis. Second pass, after locating the thesis's
+  Chapter 2 (full from-scratch Qᵢ derivation via the explicit L(u)
+  matrix, Eq 2.59) and the author's actual working FORTRAN source
+  (`AJ234n.F`, bulletproof ground truth for n=2,3,4): confirmed the
+  u_i branch formula is **exactly correct at n=2 and n=3**, with n=4
+  showing a specific, well-characterized discrepancy (wrong sign in
+  the highest-degree term) that may indicate a 30-year-old error in
+  the published/coded J4 formula itself — not yet confirmed. All
+  findings recorded reproducibly in `analysis/qi_general_n_investigation.py`
+  and posted to issue #1 (two comments).
 - **2026-07-26** — Repo created. Three existing derivation notebooks
   (originally developed at `E:\Research\1. R&D\KS_Obl`, dated 2021-07 through
   2026-03) brought under version control for the first time. `README.md` and
@@ -139,6 +217,29 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   of KS elements"; Smibi, Sellamuthu & Sharma — "An Analytical Theory with
   Respect to the Earth's Zonal Harmonic Term J2 in Terms of Eccentric
   Anomaly for Short-Term Orbit Predictions."
+- **Author's PhD thesis** — Sellamuthu, H., "Regularized Astrodynamics
+  using Kustaanheimo-Stiefel Space" (Karunya Institute of Technology and
+  Sciences). Chapter 3 is the fuller derivation underlying the condensed
+  2018 AIAA Engineering Note above and should be treated as more
+  authoritative when the two disagree (see §8's sign-erratum finding).
+  Chapter 2 (`Thesis\Chapters\KS-Regularization_Brief.pdf`, Eq 2.59) has
+  the complete from-scratch Qᵢ derivation neither Chapter 3 nor the 2018
+  paper show — the primary source for the u_i branch fix in §8.
+- **Stiefel, E. L., and Scheifele, G.**, *Linear and Regular Celestial
+  Mechanics*, Springer-Verlag, 1971 — the foundational KS-regularization
+  text; Sec 38-42 give the general regularized perturbed-motion equations
+  this project's derivation attempts are grounded in.
+- **Author's working FORTRAN implementation** — `E:\Research\1. R&D\
+  KS_J2J4NEW\Analytical\AJ234n.F` (subroutine `delab`) — the actual J2+
+  J3+J4 analytical solution code, used as bulletproof (non-OCR) ground
+  truth for the Qᵢ investigation in §8.
+- **Sharma, R. K.**, "Analytical Short-Term Orbit Predictions with J3
+  and J4 in Terms of KS Elements," *Celestial Mechanics and Dynamical
+  Astronomy* 56:503-521, 1993 — the actual primary source the 2018
+  paper's Qᵢ (and the thesis's, and the FORTRAN code's) ultimately
+  derives from, and the definitive ground truth for §8's resolution.
+  Located at `E:\Research\References\0\Publications in Orbit
+  Predictions and Space Debris\8. Short-term J3+J4.pdf`.
 - **`KSROP` (sibling repo under `GitHub\`)** — implements J₂–J₄ oblateness
   in production Fortran today (`src/Legendre.F`, `driver_KS.F`). Once the
   general-n derivation here is validated, KSROP is the natural target for

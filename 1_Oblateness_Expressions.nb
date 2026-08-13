@@ -151,156 +151,119 @@ Cell[BoxData[
  CellChangeTimes->{{3.8360036663996096`*^9, 3.836003667727731*^9}}],
 
 Cell[BoxData[
+ StyleBox[
+  RowBox[{"(*",
+   RowBox[{"Dalpha", ",", " ",
+    RowBox[{"Dbeta", " ", "terms"}]}], "*)"}], "Title",
+  FontSize->18]], "Input"],
+
+Cell[BoxData["\
+Vpot = (V[i] /. (u1^2 + u2^2 + u3^2 + u4^2 -> r)) /. (u1*u3 + u2*u4 -> z/2);\
+"], "Input"],
+
+Cell[BoxData["\
+DVu1 = FullSimplify[Expand[PowerExpand[(D[V[i], u1] /. (u1^2 + u2^2 + u3^2 \
++ u4^2 -> r)) /. (u1*u3 + u2*u4 -> z/2)]]];\
+"], "Input"],
+
+Cell[BoxData["\
+FullSimplify[u1*Vpot/2 + DVu1*r/4] /. (u1^2 + u2^2 + u3^2 + u4^2 -> r) /. \
+(u1*u3 + u2*u4 -> z/2)\
+"], "Input"],
+
+Cell[BoxData["\
+(* Corrected general-n Qi construction -- issue #1 fix, 2026-07-30. \
+Replaces the previous U2/dalfa[m_] construction below, which was \
+structurally wrong for the u_i branch (leftover uncancelled (r^2-z^2) \
+pole; see repo issue #1 for the full derivation history). Validated exact \
+(zero symbolic residual) against Sharma, \"Analytical Short-Term Orbit \
+Predictions with J3 and J4 in Terms of KS Elements,\" Celestial Mechanics \
+and Dynamical Astronomy 56:503-521, 1993, Eq.(3)-(4) for the general \
+formula and Eq.(11)-(12) for the n=3,4 closed forms; also matches Stiefel \
+and Scheifele (1971) Sec.38-42 and the author's own thesis Ch.2 Eq.(2.59). \
+The 2018 Sellamuthu and Sharma paper's own published n=3,4 closed forms \
+were found to disagree with Sharma (1993) -- missing factor of 3 at n=3, \
+genuine shape error at n=4 -- so do NOT use those as a cross-check; use \
+Sharma (1993) directly. *)\
+"], "Input"],
+
+Cell[BoxData["\
+Vn[n_] := \[Mu] Subsuperscript[R, O, n] Subscript[J, n] (u1^2 + u2^2 + u3^2 \
++ u4^2)^(-(n + 1)) LegendreP[n, 2 (u1*u3 + u2*u4)/(u1^2 + u2^2 + u3^2 + \
+u4^2)];\
+"], "Input"],
+
+Cell[BoxData["\
+DVu1n[n_] := FullSimplify[Expand[PowerExpand[(D[Vn[n], u1] /. (u1^2 + u2^2 \
++ u3^2 + u4^2 -> r)) /. (u1*u3 + u2*u4 -> z/2)]]];\
+"], "Input"],
+
+Cell[BoxData["\
+Vnrz[n_] := (Vn[n] /. (u1^2 + u2^2 + u3^2 + u4^2 -> r)) /. (u1*u3 + u2*u4 \
+-> z/2);\
+"], "Input"],
+
+Cell[BoxData["\
+Q1n[n_] := (1/(2 w^2)) (Vnrz[n]/2 u1 + (r/4) DVu1n[n]);\
+"], "Input"],
+
+Cell[BoxData["\
+dalfa[m_] := Sum[Q1n[n], {n, 2, m}];\
+"], "Input"],
+
+Cell[BoxData["\
+(* --- superseded, kept only for the issue #1 record; not used by dalfa[m_] \
+above --- *)\
+"], "Input"],
+
+Cell[BoxData[
  RowBox[{
-  StyleBox[
-   RowBox[{"(*", 
-    StyleBox[
-     RowBox[{"Dalpha", ",", " ", 
-      RowBox[{"Dbeta", " ", "terms"}]}], "Title",
-     FontSize->18], "*)"}], "Title",
-   FontSize->18], 
-  StyleBox["\[IndentingNewLine]", "Title",
-   FontSize->18], 
-  RowBox[{
+  RowBox[{"U2old", "=",
    RowBox[{
-    RowBox[{
-     StyleBox["Vpot", "Title",
-      FontSize->18], 
-     StyleBox["=", "Title",
-      FontSize->18], 
-     RowBox[{
+    RowBox[{"u1", " ",
+     RowBox[{"(",
       RowBox[{
-       RowBox[{"V", "[", "i", "]"}], "/.", 
        RowBox[{
-        RowBox[{
-         RowBox[{"u1", "^", "2"}], "+", 
-         RowBox[{"u2", "^", "2"}], "+", 
-         RowBox[{"u3", "^", "2"}], "+", 
-         RowBox[{"u4", "^", "2"}]}], "\[Rule]", "r"}]}], "/.", 
-      RowBox[{"{", 
+        RowBox[{"(",
+         RowBox[{"n", "+", "1"}], ")"}],
+        RowBox[{"LegendreP", "[",
+         RowBox[{
+          RowBox[{"n", "+", "1"}], ",",
+          RowBox[{"z", "/", "r"}]}], "]"}], "r", " ", "z"}], "-",
        RowBox[{
-        RowBox[{"(", 
+        RowBox[{"LegendreP", "[",
+         RowBox[{"n", ",",
+          RowBox[{"z", "/", "r"}]}], "]"}],
+        RowBox[{"(",
          RowBox[{
-          RowBox[{"u1", "*", "u3"}], "+", 
-          RowBox[{"u2", "*", "u4"}]}], ")"}], "\[Rule]", 
-        RowBox[{"z", "/", "2"}]}], "}"}]}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"DVu1", "=", 
-     RowBox[{"FullSimplify", "[", 
-      RowBox[{"Expand", "[", 
-       RowBox[{"PowerExpand", "[", 
-        RowBox[{
-         RowBox[{
-          RowBox[{"D", "[", 
-           RowBox[{
-            RowBox[{"V", "[", "i", "]"}], ",", "u1"}], "]"}], "/.", 
-          RowBox[{
-           RowBox[{
-            RowBox[{"u1", "^", "2"}], "+", 
-            RowBox[{"u2", "^", "2"}], "+", 
-            RowBox[{"u3", "^", "2"}], "+", 
-            RowBox[{"u4", "^", "2"}]}], "\[Rule]", "r"}]}], "/.", 
-         RowBox[{"{", 
-          RowBox[{
-           RowBox[{"(", 
-            RowBox[{
-             RowBox[{"u1", "*", "u3"}], "+", 
-             RowBox[{"u2", "*", "u4"}]}], ")"}], "\[Rule]", 
-           RowBox[{"z", "/", "2"}]}], "}"}]}], "]"}], "]"}], "]"}]}], ";"}], 
-   "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{
-     RowBox[{"FullSimplify", "[", 
+          RowBox[{"r", " ", "^", "2"}], "+",
+          RowBox[{"z", "^", "2"}]}], ")"}]}]}], ")"}]}], "+",
+    RowBox[{"u3",
+     RowBox[{"(",
       RowBox[{
-       RowBox[{"u1", " ", 
-        RowBox[{"Vpot", "/", "2"}]}], " ", "+", 
-       RowBox[{"DVu1", " ", 
-        RowBox[{"r", "/", "4"}]}]}], " ", "]"}], "/.", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"u1", "^", "2"}], "+", 
-       RowBox[{"u2", "^", "2"}], "+", 
-       RowBox[{"u3", "^", "2"}], "+", 
-       RowBox[{"u4", "^", "2"}]}], "\[Rule]", "r"}]}], "/.", 
-    RowBox[{"{", 
-     RowBox[{
-      RowBox[{"(", 
-       RowBox[{
-        RowBox[{"u1", "*", "u3"}], "+", 
-        RowBox[{"u2", "*", "u4"}]}], ")"}], "\[Rule]", 
-      RowBox[{"z", "/", "2"}]}], "}"}]}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"U2", "=", 
-     RowBox[{
-      RowBox[{"u1", " ", 
-       RowBox[{"(", 
+       RowBox[{"(",
+        RowBox[{"n", "+", "1"}], ")"}],
+       RowBox[{"(",
         RowBox[{
          RowBox[{
-          RowBox[{"(", 
-           RowBox[{"n", "+", "1"}], ")"}], 
-          RowBox[{"LegendreP", "[", 
+          RowBox[{"LegendreP", "[",
            RowBox[{
-            RowBox[{"n", "+", "1"}], ",", 
-            RowBox[{"z", "/", "r"}]}], "]"}], "r", " ", "z"}], "-", 
+            RowBox[{"n", "+", "1"}], ",",
+            RowBox[{"z", "/", "r"}]}], "]"}],
+          RowBox[{"r", " ", "^", "2"}]}], "-",
          RowBox[{
-          RowBox[{"LegendreP", "[", 
-           RowBox[{"n", ",", 
-            RowBox[{"z", "/", "r"}]}], "]"}], 
-          RowBox[{"(", 
-           RowBox[{
-            RowBox[{"r", " ", "^", "2"}], "+", 
-            RowBox[{"z", "^", "2"}]}], ")"}]}]}], ")"}]}], "+", 
-      RowBox[{"u3", 
-       RowBox[{"(", 
-        RowBox[{
-         RowBox[{"(", 
-          RowBox[{"n", "+", "1"}], ")"}], 
-         RowBox[{"(", 
-          RowBox[{
-           RowBox[{
-            RowBox[{"LegendreP", "[", 
-             RowBox[{
-              RowBox[{"n", "+", "1"}], ",", 
-              RowBox[{"z", "/", "r"}]}], "]"}], 
-            RowBox[{"r", " ", "^", "2"}]}], "-", 
-           RowBox[{
-            RowBox[{"LegendreP", "[", 
-             RowBox[{"n", ",", 
-              RowBox[{"z", "/", "r"}]}], "]"}], "r", " ", "z"}]}], ")"}]}], 
-        ")"}]}]}]}], ";"}], "\[IndentingNewLine]", 
-   RowBox[{
-    RowBox[{"dalfa", "[", "m_", "]"}], "=", 
-    RowBox[{
-     RowBox[{"\[Mu]", "/", 
-      RowBox[{"(", 
-       RowBox[{"2", " ", 
-        RowBox[{"(", 
-         RowBox[{
-          RowBox[{"r", "^", "2"}], "-", 
-          RowBox[{"z", "^", "2"}]}], ")"}]}], ")"}]}], 
-     RowBox[{
-      RowBox[{"Sum", "[", 
-       RowBox[{
-        RowBox[{
-         SubsuperscriptBox["R", "O", "n"], 
-         RowBox[{
-          SubscriptBox["J", "n"], "/", 
-          RowBox[{"r", "^", 
-           RowBox[{"(", 
-            RowBox[{"n", "+", "1"}], ")"}]}]}], "*", "U2"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"n", ",", "2", ",", "m"}], "}"}]}], "]"}], "/", 
-      RowBox[{"(", 
-       RowBox[{"2", " ", 
-        RowBox[{"w", "^", "2"}]}], ")"}]}]}]}]}]}]], "Input",
+          RowBox[{"LegendreP", "[",
+           RowBox[{"n", ",",
+            RowBox[{"z", "/", "r"}]}], "]"}], "r", " ", "z"}]}], ")"}]}],
+      ")"}]}]}]}], ";"}]], "Input",
  CellChangeTimes->{{3.8343676099956923`*^9, 3.8343676228044863`*^9}, {
-   3.834367677217594*^9, 3.834367679626999*^9}, {3.8343677322626295`*^9, 
-   3.834367755756247*^9}, {3.834367814268611*^9, 3.834367857345413*^9}, 
-   3.8343678886530437`*^9, 3.8343679647833567`*^9, {3.834368243649433*^9, 
-   3.8343682812430177`*^9}, {3.8343691752159166`*^9, 
-   3.8343691956684203`*^9}, {3.8343792050817223`*^9, 
+   3.834367677217594*^9, 3.834367679626999*^9}, {3.8343677322626295`*^9,
+   3.834367755756247*^9}, {3.834367814268611*^9, 3.834367857345413*^9},
+   3.8343678886530437`*^9, 3.8343679647833567`*^9, {3.834368243649433*^9,
+   3.8343682812430177`*^9}, {3.8343691752159166`*^9,
+   3.8343691956684203`*^9}, {3.8343792050817223`*^9,
    3.8343792586113057`*^9}, {3.834379311609701*^9, 3.83437937520146*^9}, {
-   3.83437940743482*^9, 3.8343796062880764`*^9}, {3.83437968314508*^9, 
+   3.83437940743482*^9, 3.8343796062880764`*^9}, {3.83437968314508*^9,
    3.8343796872074547`*^9}, {3.8343910008934526`*^9, 3.834391005205818*^9}, {
    3.8343910437706137`*^9, 3.8343910467080393`*^9}, 3.8345346974947524`*^9}],
 
