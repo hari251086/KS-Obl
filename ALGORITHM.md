@@ -86,19 +86,24 @@ The derivation, as currently laid out across the three notebooks:
    only existing attempt at generalizing Eq. (2)'s bracket to arbitrary n.
    **Was malformed and dimensionally incomplete (issue #2); also inherited
    the paper's own wrong `(n+1)` coefficient (issue #4). Both fixed.**
-6. **Verification pass** (`2_Oblateness_Verifications.nb`): a third,
-   independently-written Qᵢ construction (generic `ui`/`uj` rather than
-   hardcoded u1/u3), intended as a cross-check of step 3. Predates the
-   2026-03-28 revision to notebooks 1 and 3, and — checked the same way as
-   step 3 — also does not cleanly reduce to the paper's closed form.
+6. **Regression harness** (`2_Oblateness_Verifications.nb`): originally a
+   third, independently-written Qᵢ construction (generic `ui`/`uj` rather
+   than hardcoded u1/u3), intended as a cross-check of step 3 — but also
+   buggy (same defect class as step 3's old `U2`), untouched since
+   2021-07-23, and never validated. **Converted (issue #7)** into a
+   standing regression harness: re-derives step 3's validated `Q1n[n]`
+   independently and diffs it against ground truth for n=2,3,4, asserting
+   an exact zero residual. Old construction kept as `dalfa_old`,
+   disconnected, for the record.
 
 ```mermaid
 flowchart TD
     A["Potential V(r,z), V(u)\n(1_Oblateness_Expressions.nb)"] --> B["Direct diff. DVu1..DVu4\nVERIFIED CORRECT (plain calculus)"]
     A --> C["Legendre-recursion shortcut\nU2old / dalfa[m_]\nWAS BROKEN — replaced, issue #1"]
     D["Regular-element ansatz\n(3_Oblateness_Expansions.nb)"] --> E["General-n radial term\nFIXED — issues #2, #4"]
-    F["2_Oblateness_Verifications.nb\nalternate Qi, also unvalidated"]
+    F["2_Oblateness_Verifications.nb\nregression harness — issue #7 DONE"]
     B -->|"issue #1/#3 — DONE"| G["General-n Qi(n)\nvalidated n=2,3,4"]
+    G --> F
     E -->|"issue #4 — DONE"| H["General-n dτ/dE(n)\nvalidated n=2,3,4"]
     G -->|"issue #6 — DONE"| K["RK4/NUM harness\nQi(n)/dtau(n) vs raw ODE\nvalidated n=2..6"]
     H --> K
@@ -158,16 +163,22 @@ consistently-used `TrigReduce` would have stayed compact.
 
 ## 8. Validation & Accuracy
 
-No automated tests exist. The only verification performed to date is a
-one-time manual pass (documented here, not yet turned into a repeatable
-check — see issue #7): the paper's Qᵢ formula was extracted from the PDF's
-embedded text layer (not re-OCR'd from the rendered page, to avoid
-transcription error in the coefficients being checked), then each
-notebook's generalized-n formula was expanded symbolically with sympy and
-compared term-by-term against the paper's n=2 and n=3 closed forms. That
-pass is what surfaced both defects in §9. No comparison against direct
-numerical integration (the paper's own validation method, Eq. 10's bilinear
-relation check) has been attempted for any n.
+Verification exists at three levels now: the original one-time manual pass
+(the paper's Qᵢ formula extracted from the PDF's embedded text layer, not
+re-OCR'd, then each notebook's generalized-n formula expanded symbolically
+with sympy and compared term-by-term against ground truth — this is what
+surfaced the defects in §9); the `analysis/*.py` sympy scripts, which make
+that check repeatable and assert-based (issues #3, #4); and — **issue #7,
+done** — `2_Oblateness_Verifications.nb` itself is now a standing,
+re-runnable regression harness inside Mathematica, not just Python, so a
+future change to the formula can't silently regress without a check
+somewhere flagging it. `analysis/num_harness_general_n.py` (issue #6, done)
+adds actual numerical integration on top of the symbolic checks — comparing
+the raw regularized ODE against the Qᵢ(n)/dτ(n) system directly (~1e-11
+agreement, n=2..6). This is not the same thing as the paper's own
+validation method (Eq. 10's bilinear-relation check on an *integrated*
+trajectory) — that still needs issue #5's closed form first, and remains
+untested for any n.
 
 ## 9. Known Limitations
 
@@ -211,11 +222,13 @@ validated:
   evaluated in an actual Mathematica kernel — same caveat as issue #1's
   fix, though #4 (like #3) is closed since its own deliverable was the
   Python-side verification.
-- **`2_Oblateness_Verifications.nb`'s alternate Qᵢ construction is also
-  unvalidated** — checked the same way, it likewise retains an uncancelled
-  `(r²−z²)` term. It has not been updated since 2021-07-23, predating the
-  2026-03-28 revision to the other two notebooks, so it may simply be
-  stale rather than a second independent confirmation of anything.
+- ~~**`2_Oblateness_Verifications.nb`'s alternate Qᵢ construction is also
+  unvalidated**~~ **Resolved (issue #7).** It likewise retained an
+  uncancelled `(r²−z²)` term, same defect class as the old `U2`. Converted
+  into a standing regression harness (kept as `dalfa_old`, disconnected,
+  for the record) that re-derives the validated `Q1n[n]` independently and
+  diffs it against ground truth at n=2,3,4 — zero residual, sympy-verified
+  fresh outside the notebook too.
 - **No integrated closed form exists** — the derivation currently only
   reaches derivative-level quantities (dτ/dE(n), Qᵢ(n)), not the paper's
   Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E). **Scoped (issue #5, not yet

@@ -21,9 +21,9 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: issues #1–#4 and #6 are all fixed/done; #3, #4, #6 closed, #1
-and #2 open pending Mathematica confirmation; #5 scoped, not attempted.**
-Issue #1's general-n Qᵢ formula
+**Status: issues #1–#4, #6, #7 are all fixed/done; #3, #4, #6, #7 closed,
+#1 and #2 open pending Mathematica confirmation; #5 scoped, not
+attempted.** Issue #1's general-n Qᵢ formula
 matches Sharma's original 1993 paper exactly (zero symbolic residual)
 for n=2,3,4 — the published 2018 paper's own n=3,4 closed forms turned
 out to contain errors (traced to their exact origin), inherited into
@@ -39,8 +39,11 @@ error as #1's Qᵢ finding, now fixed in the same notebook cell, #4
 closed. Issue #6 then built a numerical (RK4) validation harness for
 Qᵢ(n)/dτ(n), confirming ~1e-11 agreement against the raw regularized ODE
 for n=2..6 — including n=5,6, where no published ground truth exists at
-all. Issue #5 (the integrated closed form) is a materially larger,
-open-ended derivation; scoped but not attempted — see its comment.
+all. Issue #7 then converted `2_Oblateness_Verifications.nb` itself —
+previously a second, independently-buggy Qᵢ attempt — into a matching
+regression harness inside Mathematica. Issue #5 (the integrated closed
+form) is a materially larger, open-ended derivation; scoped but not
+attempted — see its comment.
 **The Mathematica-kernel confirmation caveat applies to the notebook
 edits (#1, #2)** — #3, #4, #6's deliverables were pure Python/sympy, so
 they're closed outright. See §8 and `ALGORITHM.md` §9.
@@ -57,18 +60,21 @@ KS-Obl/
 │                                       ignores, plus Mathematica backup files
 ├── 1_Oblateness_Expressions.nb      — potential in Cartesian and KS
 │                                       coordinates; Qᵢ (dα/dβ) derivation
-├── 2_Oblateness_Verifications.nb    — alternate Qᵢ construction, intended
-│                                       as a cross-check (last touched
-│                                       2021-07-23, predates the 2026-03-28
-│                                       revision to the other two notebooks)
+├── 2_Oblateness_Verifications.nb    — standing regression harness (issue #7):
+│                                       diffs the validated Qᵢ(n) against
+│                                       ground truth at n=2,3,4, expects zero
 ├── 3_Oblateness_Expansions.nb       — KS↔Cartesian trig expansion in the
-│                                       regular-element ansatz; the only
-│                                       existing attempt at a general-n
-│                                       dτ/dE radial term
+│                                       regular-element ansatz; general-n
+│                                       dτ/dE radial term (issues #2, #4)
 └── analysis/
-    └── qi_general_n_investigation.py — sympy, self-verifying record of the
-                                         issue #1 general-n Qᵢ derivation
-                                         investigation (run directly; see §6)
+    ├── qi_general_n_investigation.py   — sympy record of the issue #1
+    │                                      general-n Qᵢ derivation + issue #3's
+    │                                      Qi(n) verification (run directly)
+    ├── dtau_general_n_investigation.py — sympy record of issue #4's dτ/dE(n)
+    │                                      coefficient derivation/verification
+    └── num_harness_general_n.py        — issue #6: RK4/NUM harness validating
+                                            Qᵢ(n)/dτ(n) against the raw
+                                            regularized ODE, n=2..6
 ```
 
 No compiled source, tests, or data directories exist — this is a symbolic
@@ -92,29 +98,39 @@ Wolfram Notebook front end.
 ## 5. Running
 
 Evaluate notebook cells top-to-bottom in a single kernel per notebook.
-**Caution:** several identifiers (`X`, `U2`) are reused with different
-meanings across and within notebooks (see `ALGORITHM.md` §9) — evaluating
-cells from more than one notebook in the same kernel session can silently
-overwrite a variable with an unrelated value. As of the issue #1 fix,
-`1_Oblateness_Expressions.nb`'s original `U2` (the buggy Legendre-
-recurrence construction) is renamed `U2old`; a later, unrelated `U2`
-(part of the "DTau Terms" variation-of-parameters section) still exists
-further down and is unaffected by the rename.
+**Caution:** several identifiers (`X`, `U2`, `Q1n`, `Vn`) are reused with
+different meanings — or the same validated meaning, redefined
+independently per notebook — across and within notebooks (see
+`ALGORITHM.md` §9) — evaluating cells from more than one notebook in the
+same kernel session can silently overwrite a variable with an unrelated
+value. As of the issue #1 fix, `1_Oblateness_Expressions.nb`'s original
+`U2` (the buggy Legendre-recurrence construction) is renamed `U2old`; a
+later, unrelated `U2` (part of the "DTau Terms" variation-of-parameters
+section) still exists further down and is unaffected by the rename.
+`2_Oblateness_Verifications.nb`'s original `dalfa[m_]` is similarly
+renamed `dalfa_old[m_]` as of the issue #7 fix.
 
 ## 6. Testing
 
-No automated test suite exists yet, but `analysis/qi_general_n_investigation.py`
-is a repeatable, in-repo, self-verifying sympy script (run with
-`py -3 analysis/qi_general_n_investigation.py`, requires `pip install sympy`)
-recording the full issue #1 general-n Qᵢ investigation: direct
-differentiation verified three independent ways, the old `U2old`
-construction's branches checked against the paper's published n=2,3,4
-closed forms, the variation-of-parameters sign-structure proof sourced
-to Stiefel & Scheifele (1971), and the final exact-match verification
-against Sharma (1993)'s own Eq (11)/(12) that the notebook's `dalfa[m_]`
-now implements. It is a derivation record, not a regression suite —
-turning this into ongoing CI-style verification is still tracked as
-issue #7.
+Three self-verifying sympy scripts under `analysis/` (each runs standalone,
+asserts internally, requires `pip install sympy` — add `scipy` for the
+third):
+- `py -3 analysis/qi_general_n_investigation.py` — full issue #1 general-n
+  Qᵢ investigation (direct differentiation verified three ways, the old
+  `U2old` construction checked against the paper's n=2,3,4 closed forms,
+  the VOP sign-structure proof, the exact-match verification against
+  Sharma 1993's Eq(11)/(12)) plus issue #3's `Qi(n)`/`verify_Qi_n234()`.
+- `py -3 analysis/dtau_general_n_investigation.py` — issue #4's dτ/dE(n)
+  coefficient derivation and verification against Sharma 1993/the thesis.
+- `py -3 analysis/num_harness_general_n.py` — issue #6's RK4/NUM harness
+  (scipy `solve_ivp`), confirming the Qᵢ(n)/dτ(n) system reproduces the
+  raw regularized ODE to ~1e-11 relative error for n=2..6.
+
+Additionally, **issue #7 (done)**: `2_Oblateness_Verifications.nb` is now
+a standing regression harness *inside* Mathematica too — not just Python —
+diffing the validated `Q1n[n]` against ground truth at n=2,3,4 and
+expecting an exact zero residual, re-runnable the same way any of the
+notebooks are (§5).
 
 ## 7. Inputs & Outputs
 
@@ -207,8 +223,14 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 - Open GitHub issues (all on `HS-dev`): #1–#2 critical fixes (P1, both
   applied, pending Mathematica-kernel confirmation; #3–#4 closed), #5–#7
   integration/validation (P2, #5 scoped — see below — not yet attempted;
-  #6 closed), #8–#11 notebook cleanup (P3), #12–#13 minor polish (P4).
+  #6–#7 closed), #8–#11 notebook cleanup (P3), #12–#13 minor polish (P4).
 
+- **2026-08-27 (issue #7 closed)** — Converted
+  `2_Oblateness_Verifications.nb` from a second, independently-buggy Qᵢ
+  construction (stale since 2021-07-23) into a standing regression
+  harness: re-derives the validated `Q1n[n]` and diffs it against ground
+  truth at n=2,3,4, zero residual. Old construction kept as `dalfa_old`,
+  disconnected. See §2/§6.
 - **2026-08-27 (issue #6 closed)** — RK4/NUM harness validating Qᵢ(n)/
   dτ(n) against the raw regularized ODE, n=2..6, ~1e-11 agreement. See
   bullet above for detail.
