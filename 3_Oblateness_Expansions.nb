@@ -18,9 +18,24 @@ WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
 Notebook[{
+
+Cell[BoxData["\
+(* Issue #12 (2026-08-27): the ansatz's independent variable below was \
+named g, a different name than the paper's generalized eccentric anomaly \
+E. Renamed to \[CapitalEpsilon] (Greek capital Epsilon) rather than plain \
+E, which collides with Mathematica's own built-in Euler's-number constant \
+-- and matches this notebook's own later bilinear-relation-check cell, \
+which already independently used \[CapitalEpsilon] for the same \
+quantity. *)\
+"], "Input"],
+
+Cell[BoxData["\
+zrAssumptions = {r > 0, -r <= z <= r};\
+"], "Input"],
+
 Cell[BoxData[{
  RowBox[{
-  RowBox[{"xx", " ", "=", " ", 
+  RowBox[{"xx", " ", "=", " ",
    RowBox[{
     RowBox[{
      RowBox[{"u", "[", "1", "]"}], "^", "2"}], " ", "-", " ", 
@@ -65,72 +80,72 @@ Cell[BoxData[{
       RowBox[{"i", ",", "1", ",", "4"}], "}"}]}], "]"}]}], 
   ";"}], "\[IndentingNewLine]", 
  RowBox[{
-  RowBox[{"TrigReduce", "[", 
-   RowBox[{"Do", "[", 
+  RowBox[{"TrigReduce", "[",
+   RowBox[{"Do", "[",
     RowBox[{
      RowBox[{
-      RowBox[{"u", "[", "i", "]"}], "=", " ", 
+      RowBox[{"u", "[", "i", "]"}], "=", " ",
       RowBox[{
        RowBox[{
-        RowBox[{"\[Alpha]", "[", "i", "]"}], "*", 
-        RowBox[{"Cos", "[", 
-         RowBox[{"g", "/", "2"}], "]"}]}], "+", 
+        RowBox[{"\[Alpha]", "[", "i", "]"}], "*",
+        RowBox[{"Cos", "[",
+         RowBox[{"\[CapitalEpsilon]", "/", "2"}], "]"}]}], "+",
        RowBox[{
-        RowBox[{"\[Beta]", "[", "i", "]"}], "*", 
-        RowBox[{"Sin", "[", 
-         RowBox[{"g", "/", "2"}], "]"}]}]}]}], ",", 
-     RowBox[{"{", 
-      RowBox[{"i", ",", "1", ",", "4"}], "}"}]}], "]"}], "]"}], 
-  ";"}], "\[IndentingNewLine]", 
+        RowBox[{"\[Beta]", "[", "i", "]"}], "*",
+        RowBox[{"Sin", "[",
+         RowBox[{"\[CapitalEpsilon]", "/", "2"}], "]"}]}]}]}], ",",
+     RowBox[{"{",
+      RowBox[{"i", ",", "1", ",", "4"}], "}"}]}], "]"}], "]"}],
+  ";"}], "\[IndentingNewLine]",
  RowBox[{
-  RowBox[{"X", " ", "=", " ", 
-   RowBox[{"TrigReduce", "[", "xx", "]"}]}], ";", 
-  RowBox[{"Y", "=", 
-   RowBox[{"TrigReduce", "[", "yy", "]"}]}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{"X", " ", "=", " ",
+   RowBox[{"TrigReduce", "[", "xx", "]"}]}], ";",
+  RowBox[{"Y", "=",
+   RowBox[{"TrigReduce", "[", "yy", "]"}]}], ";"}], "\[IndentingNewLine]",
  RowBox[{
-  RowBox[{"Z", " ", "=", " ", 
-   RowBox[{"TrigReduce", "[", "zz", "]"}]}], ";", 
-  RowBox[{"R", "=", 
-   RowBox[{"TrigReduce", "[", "rr", "]"}]}], ";"}], "\[IndentingNewLine]", 
+  RowBox[{"Z", " ", "=", " ",
+   RowBox[{"TrigReduce", "[", "zz", "]"}]}], ";",
+  RowBox[{"R", "=",
+   RowBox[{"TrigReduce", "[", "rr", "]"}]}], ";"}], "\[IndentingNewLine]",
  RowBox[{
-  RowBox[{"x", "=", 
-   RowBox[{"Collect", "[", 
+  RowBox[{"x", "=",
+   RowBox[{"Collect", "[",
     RowBox[{
-     RowBox[{"TrigExpand", "[", "X", "]"}], ",", 
-     RowBox[{"{", 
+     RowBox[{"TrigExpand", "[", "X", "]"}], ",",
+     RowBox[{"{",
       RowBox[{
-       RowBox[{"Cos", "[", "g", "]"}], ",", 
-       RowBox[{"Sin", "[", "g", "]"}]}], "}"}]}], "]"}]}], 
-  ";"}], "\[IndentingNewLine]", 
+       RowBox[{"Cos", "[", "\[CapitalEpsilon]", "]"}], ",",
+       RowBox[{"Sin", "[", "\[CapitalEpsilon]", "]"}]}], "}"}]}], "]"}]}],
+  ";"}], "\[IndentingNewLine]",
  RowBox[{
-  RowBox[{"y", "=", 
-   RowBox[{"Collect", "[", 
+  RowBox[{"y", "=",
+   RowBox[{"Collect", "[",
     RowBox[{
-     RowBox[{"TrigExpand", "[", "Y", "]"}], ",", 
-     RowBox[{"{", 
+     RowBox[{"TrigExpand", "[", "Y", "]"}], ",",
+     RowBox[{"{",
       RowBox[{
-       RowBox[{"Cos", "[", "g", "]"}], ",", 
-       RowBox[{"Sin", "[", "g", "]"}]}], "}"}]}], "]"}]}], 
-  ";"}], "\[IndentingNewLine]", 
+       RowBox[{"Cos", "[", "\[CapitalEpsilon]", "]"}], ",",
+       RowBox[{"Sin", "[", "\[CapitalEpsilon]", "]"}]}], "}"}]}], "]"}]}],
+  ";"}], "\[IndentingNewLine]",
  RowBox[{
-  RowBox[{"z", "=", 
-   RowBox[{"Collect", "[", 
+  RowBox[{"z", "=",
+   RowBox[{"Collect", "[",
     RowBox[{
-     RowBox[{"TrigExpand", "[", "Z", "]"}], ",", 
-     RowBox[{"{", 
+     RowBox[{"TrigExpand", "[", "Z", "]"}], ",",
+     RowBox[{"{",
       RowBox[{
-       RowBox[{"Cos", "[", "g", "]"}], ",", 
-       RowBox[{"Sin", "[", "g", "]"}]}], "}"}]}], "]"}]}], 
-  ";"}], "\[IndentingNewLine]", 
+       RowBox[{"Cos", "[", "\[CapitalEpsilon]", "]"}], ",",
+       RowBox[{"Sin", "[", "\[CapitalEpsilon]", "]"}]}], "}"}]}], "]"}]}],
+  ";"}], "\[IndentingNewLine]",
  RowBox[{
-  RowBox[{"r", "=", 
-   RowBox[{"Collect", "[", 
+  RowBox[{"r", "=",
+   RowBox[{"Collect", "[",
     RowBox[{
-     RowBox[{"TrigExpand", "[", "R", "]"}], ",", 
-     RowBox[{"{", 
+     RowBox[{"TrigExpand", "[", "R", "]"}], ",",
+     RowBox[{"{",
       RowBox[{
-       RowBox[{"Cos", "[", "g", "]"}], ",", 
-       RowBox[{"Sin", "[", "g", "]"}]}], "}"}]}], "]"}]}], ";"}]}], "Input",
+       RowBox[{"Cos", "[", "\[CapitalEpsilon]", "]"}], ",",
+       RowBox[{"Sin", "[", "\[CapitalEpsilon]", "]"}]}], "}"}]}], "]"}]}], ";"}]}], "Input",
  CellChangeTimes->{{3.896865148083552*^9, 3.8968653217224183`*^9}, {
   3.9478662485307865`*^9, 3.9478663025421104`*^9}, {3.947866352670106*^9, 
   3.9478663836486*^9}, {3.94786650884349*^9, 3.947866511973109*^9}, {
@@ -162,473 +177,24 @@ Cell[BoxData[
   3.947867878958649*^9, 3.9478678852539916`*^9}, {3.9478679191250668`*^9,
   3.9478679955523634`*^9}, {3.947868026130635*^9, 3.947868058817733*^9}}],
 
-Cell[CellGroupData[{
+Cell[BoxData["(* Issue #9 (2026-08-27): Collect[TrigExpand[LegendreP[2, z/r]], Cos[g]] grew past Mathematica's own output-size limiter (the saved .nb file had six OutputSizeLimit`Skeleton markers -- the front end truncated its own display). TrigExpand distributes every trig product/power into single-angle terms with no collection step -- combinatorial blowup is expected for a degree-2+ polynomial in four alpha's and four beta's. Every other cell in this notebook uses TrigReduce (compact multiple-angle form) instead; swapped this cell to match, and wrapped it in Assuming[zrAssumptions, ...] (r>0, -r<=z<=r, paper Eq.5) rather than leaving that positivity assumption implicit. The old, half-truncated cached output is removed -- it corresponded to the old TrigExpand version and no longer reflects this cell. *)"], "Input"],
 
 Cell[BoxData[
- RowBox[{"Collect", "[", 
-  RowBox[{
-   RowBox[{"TrigExpand", "[", 
-    RowBox[{"LegendreP", "[", 
-     RowBox[{"2", ",", 
-      RowBox[{"z", "/", "r"}]}], "]"}], "]"}], ",", 
-   RowBox[{"Cos", "[", "g", "]"}]}], "]"}]], "Input",
- CellChangeTimes->{{3.947868091987569*^9, 3.9478681874609003`*^9}, 
-   3.947868591178054*^9, {3.9478687156665397`*^9, 3.947868718564355*^9}, {
-   3.947869522621209*^9, 3.947869574823703*^9}, {3.947869732042947*^9, 
-   3.9478697390499697`*^9}, {3.9478698370480037`*^9, 
-   3.9478698644040904`*^9}, {3.947869971474186*^9, 3.947869990779375*^9}}],
-
-Cell[BoxData[
- InterpretationBox[
-  TagBox[
-   FrameBox[GridBox[{
-      {
-       ItemBox[
-        TagBox[
-         RowBox[{
-          RowBox[{"-", 
-           FractionBox[
-            RowBox[{"3", " ", 
-             SuperscriptBox[
-              RowBox[{"\[Alpha]", "[", "1", "]"}], "4"]}], 
-            RowBox[{"4", " ", 
-             SuperscriptBox[
-              RowBox[{"(", 
-               RowBox[{
-                SuperscriptBox[
-                 RowBox[{"\[Alpha]", "[", "1", "]"}], "2"], "+", 
-                RowBox[{
-                 RowBox[{"Cos", "[", "g", "]"}], " ", 
-                 SuperscriptBox[
-                  RowBox[{"\[Alpha]", "[", "1", "]"}], "2"]}], "+", 
-                SuperscriptBox[
-                 RowBox[{"\[Alpha]", "[", "2", "]"}], "2"], "+", 
-                RowBox[{
-                 RowBox[{"Cos", "[", "g", "]"}], " ", 
-                 SuperscriptBox[
-                  RowBox[{"\[Alpha]", "[", "2", "]"}], "2"]}], "+", 
-                SuperscriptBox[
-                 RowBox[{"\[Alpha]", "[", "3", "]"}], "2"], "+", 
-                TemplateBox[{"15"},
-                 "OutputSizeLimit`Skeleton",
-                 DisplayFunction->(FrameBox[
-                   
-                   RowBox[{
-                    "\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-                   Background -> GrayLevel[0.75], 
-                   BaseStyle -> {
-                    "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-                    ShowStringCharacters -> False}, BaselinePosition -> 
-                   Baseline, ContentPadding -> False, FrameMargins -> 1, 
-                   FrameStyle -> GrayLevel[0.75], RoundingRadius -> 7]& )], 
-                "+", 
-                RowBox[{"2", " ", 
-                 RowBox[{"Sin", "[", "g", "]"}], " ", 
-                 RowBox[{"\[Alpha]", "[", "4", "]"}], " ", 
-                 RowBox[{"\[Beta]", "[", "4", "]"}]}], "+", 
-                SuperscriptBox[
-                 RowBox[{"\[Beta]", "[", "4", "]"}], "2"], "-", 
-                RowBox[{
-                 RowBox[{"Cos", "[", "g", "]"}], " ", 
-                 SuperscriptBox[
-                  RowBox[{"\[Beta]", "[", "4", "]"}], "2"]}]}], ")"}], 
-              "2"]}]]}], "-", 
-          FractionBox[
-           RowBox[{
-            RowBox[{"Cos", "[", "g", "]"}], " ", 
-            SuperscriptBox[
-             RowBox[{"\[Alpha]", "[", "1", "]"}], "4"]}], 
-           SuperscriptBox[
-            RowBox[{"(", 
-             RowBox[{
-              SuperscriptBox[
-               RowBox[{"\[Alpha]", "[", "1", "]"}], "2"], "+", 
-              RowBox[{
-               RowBox[{"Cos", "[", "g", "]"}], " ", 
-               SuperscriptBox[
-                RowBox[{"\[Alpha]", "[", "1", "]"}], "2"]}], "+", 
-              SuperscriptBox[
-               RowBox[{"\[Alpha]", "[", "2", "]"}], "2"], "+", 
-              TemplateBox[{"17"},
-               "OutputSizeLimit`Skeleton",
-               DisplayFunction->(FrameBox[
-                 
-                 RowBox[{
-                  "\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-                 Background -> GrayLevel[0.75], 
-                 BaseStyle -> {
-                  "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-                   ShowStringCharacters -> False}, BaselinePosition -> 
-                 Baseline, ContentPadding -> False, FrameMargins -> 1, 
-                 FrameStyle -> GrayLevel[0.75], RoundingRadius -> 7]& )], "+", 
-              RowBox[{"2", " ", 
-               RowBox[{"Sin", "[", "g", "]"}], " ", 
-               RowBox[{"\[Alpha]", "[", "4", "]"}], " ", 
-               RowBox[{"\[Beta]", "[", "4", "]"}]}], "+", 
-              SuperscriptBox[
-               RowBox[{"\[Beta]", "[", "4", "]"}], "2"], "-", 
-              RowBox[{
-               RowBox[{"Cos", "[", "g", "]"}], " ", 
-               SuperscriptBox[
-                RowBox[{"\[Beta]", "[", "4", "]"}], "2"]}]}], ")"}], "2"]], 
-          "-", 
-          FractionBox[
-           RowBox[{
-            SuperscriptBox[
-             RowBox[{"Cos", "[", "g", "]"}], "2"], " ", 
-            SuperscriptBox[
-             RowBox[{"\[Alpha]", "[", "1", "]"}], "4"]}], 
-           RowBox[{"4", " ", 
-            SuperscriptBox[
-             RowBox[{"(", 
-              RowBox[{
-               SuperscriptBox[
-                RowBox[{"\[Alpha]", "[", "1", "]"}], "2"], "+", 
-               TemplateBox[{"23"},
-                "OutputSizeLimit`Skeleton",
-                DisplayFunction->(FrameBox[
-                  
-                  RowBox[{
-                   "\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-                  Background -> GrayLevel[0.75], 
-                  BaseStyle -> {
-                   "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-                    ShowStringCharacters -> False}, BaselinePosition -> 
-                  Baseline, ContentPadding -> False, FrameMargins -> 1, 
-                  FrameStyle -> GrayLevel[0.75], RoundingRadius -> 7]& )]}], 
-              ")"}], "2"]}]], "+", 
-          TemplateBox[{"376"},
-           "OutputSizeLimit`Skeleton",
-           DisplayFunction->(FrameBox[
-             RowBox[{"\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-             Background -> GrayLevel[0.75], 
-             BaseStyle -> {
-              "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-               ShowStringCharacters -> False}, BaselinePosition -> Baseline, 
-             ContentPadding -> False, FrameMargins -> 1, FrameStyle -> 
-             GrayLevel[0.75], RoundingRadius -> 7]& )], "+", 
-          FractionBox[
-           RowBox[{"2", " ", 
-            RowBox[{"Cos", "[", "g", "]"}], " ", 
-            RowBox[{"Sin", "[", "g", "]"}], " ", 
-            RowBox[{"\[Alpha]", "[", "4", "]"}], " ", 
-            SuperscriptBox[
-             RowBox[{"\[Beta]", "[", "4", "]"}], "3"]}], 
-           SuperscriptBox[
-            RowBox[{"(", 
-             TemplateBox[{"1"},
-              "OutputSizeLimit`Skeleton",
-              DisplayFunction->(FrameBox[
-                
-                RowBox[{
-                 "\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-                Background -> GrayLevel[0.75], 
-                BaseStyle -> {
-                 "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-                  ShowStringCharacters -> False}, BaselinePosition -> 
-                Baseline, ContentPadding -> False, FrameMargins -> 1, 
-                FrameStyle -> GrayLevel[0.75], RoundingRadius -> 7]& )], 
-             ")"}], "2"]], "-", 
-          FractionBox[
-           RowBox[{"3", " ", 
-            SuperscriptBox[
-             RowBox[{"\[Beta]", "[", "4", "]"}], "4"]}], 
-           RowBox[{"4", " ", 
-            SuperscriptBox[
-             RowBox[{"(", 
-              TemplateBox[{"1"},
-               "OutputSizeLimit`Skeleton",
-               DisplayFunction->(FrameBox[
-                 
-                 RowBox[{
-                  "\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-                 Background -> GrayLevel[0.75], 
-                 BaseStyle -> {
-                  "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-                   ShowStringCharacters -> False}, BaselinePosition -> 
-                 Baseline, ContentPadding -> False, FrameMargins -> 1, 
-                 FrameStyle -> GrayLevel[0.75], RoundingRadius -> 7]& )], 
-              ")"}], "2"]}]], "+", 
-          FractionBox[
-           RowBox[{
-            RowBox[{"Cos", "[", "g", "]"}], " ", 
-            SuperscriptBox[
-             RowBox[{"\[Beta]", "[", "4", "]"}], "4"]}], 
-           SuperscriptBox[
-            RowBox[{"(", 
-             RowBox[{
-              SuperscriptBox[
-               RowBox[{"\[Alpha]", "[", "1", "]"}], "2"], "+", 
-              TemplateBox[{"23"},
-               "OutputSizeLimit`Skeleton",
-               DisplayFunction->(FrameBox[
-                 
-                 RowBox[{
-                  "\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-                 Background -> GrayLevel[0.75], 
-                 BaseStyle -> {
-                  "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-                   ShowStringCharacters -> False}, BaselinePosition -> 
-                 Baseline, ContentPadding -> False, FrameMargins -> 1, 
-                 FrameStyle -> GrayLevel[0.75], RoundingRadius -> 7]& )]}], 
-             ")"}], "2"]], "-", 
-          FractionBox[
-           RowBox[{
-            SuperscriptBox[
-             RowBox[{"Cos", "[", "g", "]"}], "2"], " ", 
-            SuperscriptBox[
-             RowBox[{"\[Beta]", "[", "4", "]"}], "4"]}], 
-           RowBox[{"4", " ", 
-            SuperscriptBox[
-             RowBox[{"(", 
-              RowBox[{
-               SuperscriptBox[
-                RowBox[{"\[Alpha]", "[", "1", "]"}], "2"], "+", 
-               TemplateBox[{"23"},
-                "OutputSizeLimit`Skeleton",
-                DisplayFunction->(FrameBox[
-                  
-                  RowBox[{
-                   "\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-                  Background -> GrayLevel[0.75], 
-                  BaseStyle -> {
-                   "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-                    ShowStringCharacters -> False}, BaselinePosition -> 
-                  Baseline, ContentPadding -> False, FrameMargins -> 1, 
-                  FrameStyle -> GrayLevel[0.75], RoundingRadius -> 7]& )]}], 
-              ")"}], "2"]}]], "+", 
-          FractionBox[
-           RowBox[{
-            SuperscriptBox[
-             RowBox[{"Sin", "[", "g", "]"}], "2"], " ", 
-            SuperscriptBox[
-             RowBox[{"\[Beta]", "[", "4", "]"}], "4"]}], 
-           RowBox[{"4", " ", 
-            SuperscriptBox[
-             RowBox[{"(", 
-              RowBox[{
-               SuperscriptBox[
-                RowBox[{"\[Alpha]", "[", "1", "]"}], "2"], "+", 
-               RowBox[{
-                RowBox[{"Cos", "[", "g", "]"}], " ", 
-                SuperscriptBox[
-                 RowBox[{"\[Alpha]", "[", "1", "]"}], "2"]}], "+", 
-               SuperscriptBox[
-                RowBox[{"\[Alpha]", "[", "2", "]"}], "2"], "+", 
-               TemplateBox[{"17"},
-                "OutputSizeLimit`Skeleton",
-                DisplayFunction->(FrameBox[
-                  
-                  RowBox[{
-                   "\" \[CenterEllipsis]\"", #, "\"\[CenterEllipsis] \""}], 
-                  Background -> GrayLevel[0.75], 
-                  BaseStyle -> {
-                   "Deploy", FontColor -> GrayLevel[1], FontSize -> Smaller, 
-                    ShowStringCharacters -> False}, BaselinePosition -> 
-                  Baseline, ContentPadding -> False, FrameMargins -> 1, 
-                  FrameStyle -> GrayLevel[0.75], RoundingRadius -> 7]& )], 
-               "+", 
-               RowBox[{"2", " ", 
-                RowBox[{"Sin", "[", "g", "]"}], " ", 
-                RowBox[{"\[Alpha]", "[", "4", "]"}], " ", 
-                RowBox[{"\[Beta]", "[", "4", "]"}]}], "+", 
-               SuperscriptBox[
-                RowBox[{"\[Beta]", "[", "4", "]"}], "2"], "-", 
-               RowBox[{
-                RowBox[{"Cos", "[", "g", "]"}], " ", 
-                SuperscriptBox[
-                 RowBox[{"\[Beta]", "[", "4", "]"}], "2"]}]}], ")"}], 
-             "2"]}]]}],
-         Short[#, 10]& ],
-        BaseStyle->{Deployed -> False},
-        StripOnInput->False]},
-      {GridBox[{
-         {
-          TagBox[
-           TooltipBox[
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource[
-                "FEStrings", "sizeBriefExplanation"], StandardForm],
-               ImageSizeCache->{65., {3., 9.}}],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarCategory",
-             StripOnInput->False],
-            StyleBox[
-             DynamicBox[
-              ToBoxes[
-               FEPrivate`FrontEndResource["FEStrings", "sizeExplanation"], 
-               StandardForm]], DynamicUpdating -> True, StripOnInput -> 
-             False]],
-           Annotation[#, 
-            Style[
-             Dynamic[
-              FEPrivate`FrontEndResource["FEStrings", "sizeExplanation"]], 
-             DynamicUpdating -> True], "Tooltip"]& ], 
-          ButtonBox[
-           PaneSelectorBox[{False->
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource["FEStrings", "sizeShowLess"], 
-                StandardForm],
-               ImageSizeCache->{52., {1., 9.}}],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarControl",
-             StripOnInput->False], True->
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource["FEStrings", "sizeShowLess"], 
-                StandardForm]],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarControlActive",
-             StripOnInput->False]}, Dynamic[
-             CurrentValue["MouseOver"]],
-            Alignment->Center,
-            FrameMargins->0,
-            ImageSize->{Automatic, 25}],
-           Appearance->None,
-           
-           ButtonFunction:>OutputSizeLimit`ButtonFunction[
-            Identity, 31, 5522659448695228134, 10/2],
-           Enabled->True,
-           Evaluator->Automatic,
-           Method->"Queued"], 
-          ButtonBox[
-           PaneSelectorBox[{False->
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource["FEStrings", "sizeShowMore"], 
-                StandardForm],
-               ImageSizeCache->{62., {1., 9.}}],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarControl",
-             StripOnInput->False], True->
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource["FEStrings", "sizeShowMore"], 
-                StandardForm],
-               ImageSizeCache->{62., {1., 9.}}],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarControlActive",
-             StripOnInput->False]}, Dynamic[
-             CurrentValue["MouseOver"]],
-            Alignment->Center,
-            FrameMargins->0,
-            ImageSize->{Automatic, 25}],
-           Appearance->None,
-           
-           ButtonFunction:>OutputSizeLimit`ButtonFunction[
-            Identity, 31, 5522659448695228134, 10 2],
-           Enabled->True,
-           Evaluator->Automatic,
-           Method->"Queued"], 
-          ButtonBox[
-           PaneSelectorBox[{False->
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource["FEStrings", "sizeShowAll"], 
-                StandardForm],
-               ImageSizeCache->{44., {1., 9.}}],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarControl",
-             StripOnInput->False], True->
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource["FEStrings", "sizeShowAll"], 
-                StandardForm]],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarControlActive",
-             StripOnInput->False]}, Dynamic[
-             CurrentValue["MouseOver"]],
-            Alignment->Center,
-            FrameMargins->0,
-            ImageSize->{Automatic, 25}],
-           Appearance->None,
-           
-           ButtonFunction:>OutputSizeLimit`ButtonFunction[
-            Identity, 31, 5522659448695228134, Infinity],
-           Enabled->True,
-           Evaluator->Automatic,
-           Method->"Queued"], 
-          ButtonBox[
-           PaneSelectorBox[{False->
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource["FEStrings", "sizeChangeLimit"], 
-                StandardForm],
-               ImageSizeCache->{78., {1., 9.}}],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarControl",
-             StripOnInput->False], True->
-            StyleBox[
-             StyleBox[
-              DynamicBox[ToBoxes[
-                FEPrivate`FrontEndResource["FEStrings", "sizeChangeLimit"], 
-                StandardForm],
-               ImageSizeCache->{78., {1., 9.}}],
-              StripOnInput->False,
-              DynamicUpdating->True], "SuggestionsBarControlActive",
-             StripOnInput->False]}, Dynamic[
-             CurrentValue["MouseOver"]],
-            Alignment->Center,
-            FrameMargins->0,
-            ImageSize->{Automatic, 25}],
-           Appearance->None,
-           ButtonFunction:>FrontEndExecute[{
-              FrontEnd`SetOptions[
-              FrontEnd`$FrontEnd, 
-               FrontEnd`PreferencesSettings -> {"Page" -> "Evaluation"}], 
-              FrontEnd`FrontEndToken["PreferencesDialog"]}],
-           Evaluator->None,
-           Method->"Preemptive"]}
-        },
-        AutoDelete->False,
-        FrameStyle->GrayLevel[0.85],
-        GridBoxDividers->{"Columns" -> {False, {True}}},
-        GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
-        GridBoxSpacings->{"Columns" -> {{2}}}]}
-     },
-     DefaultBaseStyle->"Column",
-     GridBoxAlignment->{
-      "Columns" -> {{Left}}, "ColumnsIndexed" -> {}, "Rows" -> {{Baseline}}, 
-       "RowsIndexed" -> {}},
-     GridBoxDividers->{
-      "Columns" -> {{False}}, "ColumnsIndexed" -> {}, "Rows" -> {{False}}, 
-       "RowsIndexed" -> {}},
-     GridBoxItemSize->{
-      "Columns" -> {{Automatic}}, "ColumnsIndexed" -> {}, "Rows" -> {{1.}}, 
-       "RowsIndexed" -> {}},
-     GridBoxSpacings->{"Columns" -> {
-         Offset[0.27999999999999997`], {
-          Offset[0.5599999999999999]}, 
-         Offset[0.27999999999999997`]}, "ColumnsIndexed" -> {}, "Rows" -> {
-         Offset[0.2], 
-         Offset[1.2], {
-          Offset[0.4]}, 
-         Offset[0.2]}, "RowsIndexed" -> {}}],
-    Background->RGBColor[0.9657, 0.9753, 0.9802],
-    FrameMargins->{{12, 12}, {0, 15}},
-    FrameStyle->GrayLevel[0.85],
-    RoundingRadius->5,
-    StripOnInput->False],
-   Deploy,
-   DefaultBaseStyle->"Deploy"],
-  Out[31]]], "Output",
- CellChangeTimes->{{3.947868045775152*^9, 3.9478680593595357`*^9}, {
-   3.947868102480507*^9, 3.947868112048603*^9}, {3.947868142840165*^9, 
-   3.9478681878727646`*^9}, 3.9478687195891047`*^9, {3.947869524826131*^9, 
-   3.9478695754330573`*^9}, {3.947869733364502*^9, 3.9478697397706995`*^9}, {
-   3.9478698377943506`*^9, 3.9478698650119824`*^9}, {3.947869975488798*^9, 
-   3.9478699916894693`*^9}}]
-}, Open  ]],
+ RowBox[{"Assuming", "[",
+  RowBox[{"zrAssumptions", ",",
+   RowBox[{"Collect", "[",
+    RowBox[{
+     RowBox[{"TrigReduce", "[",
+      RowBox[{"LegendreP", "[",
+       RowBox[{"2", ",",
+        RowBox[{"z", "/", "r"}]}], "]"}], "]"}], ",",
+     RowBox[{"Cos", "[", "\[CapitalEpsilon]", "]"}]}], "]"}]}],
+  "]"}]], "Input",
+ CellChangeTimes->{{3.947868091987569`*^9, 3.9478681874609003`*^9},
+   3.947868591178054`*^9, {3.9478687156665397`*^9, 3.947868718564355`*^9}, {
+   3.947869522621209`*^9, 3.947869574823703`*^9}, {3.947869732042947`*^9,
+   3.9478697390499697`*^9}, {3.9478698370480037`*^9,
+   3.9478698644040904`*^9}, {3.947869971474186`*^9, 3.947869990779375`*^9}}],
 
 Cell[BoxData[""], "Input",
  CellChangeTimes->{{3.9478664022507057`*^9, 3.947866404266963*^9}}],
@@ -751,40 +317,37 @@ Cell[BoxData[
  NumberMarks->False,
  ExpressionUUID -> "eb2aef6f-3421-4ece-9542-6ec4b5e05af8"],
 
+Cell[BoxData["\
+(* Issue #10 (2026-08-27): renamed the J2-potential-coefficient X below to \
+J2CoeffKS -- plain X was reused (this notebook already defines X as the \
+KS-transformed Cartesian x-coordinate near the top of the file), the same \
+identifier meaning two unrelated physical quantities in one notebook. \
+Issue #8: this cell used to be followed by two more re-computations of \
+the exact same expression (U2 = FullSimplify[...], then U2 = \
+Simplify[...] again, then U2KS = FullSimplify[...] again) -- same inputs, \
+same operation, run three times under two names, whichever ran last \
+silently won. Kept only the final FullSimplify version, renamed to \
+U2KS directly. *)\
+"], "Input"],
+
 Cell[BoxData[
- RowBox[{"X", " ", "=", " ", 
-  RowBox[{"FullSimplify", "[", 
-   RowBox[{"TrigReduce", "[", 
-    RowBox[{"\[Mu]", "*", "J2", "*", 
+ RowBox[{"J2CoeffKS", " ", "=", " ",
+  RowBox[{"FullSimplify", "[",
+   RowBox[{"TrigReduce", "[",
+    RowBox[{"\[Mu]", "*", "J2", "*",
      RowBox[{
-      RowBox[{"R", "^", "2"}], "/", 
+      RowBox[{"R", "^", "2"}], "/",
       RowBox[{"rks", "^", "3"}]}]}], "]"}], "]"}]}]], "Input",
  CellChangeTimes->{{3.89712289741045*^9, 3.89712290012502*^9}, {
-  3.8971229315857735`*^9, 3.8971229861796894`*^9}, {3.897123021646353*^9, 
+  3.8971229315857735`*^9, 3.8971229861796894`*^9}, {3.897123021646353*^9,
   3.897123024986581*^9}},
  ExpressionUUID -> "853cded2-4974-4ea6-ad6b-2d995d89416f"],
 
 Cell[BoxData[
- RowBox[{"U2", " ", "=", " ", 
-  RowBox[{"FullSimplify", "[", 
-   RowBox[{"TrigReduce", "[", 
-    RowBox[{"X", "*", "P2KS"}], "]"}], "]"}]}]], "Input",
- CellChangeTimes->{{3.8971230598756557`*^9, 3.8971231148654776`*^9}},
- ExpressionUUID -> "db0ab2a5-5f86-4685-8aa6-c3977147a5cd"],
-
-Cell[BoxData[
- RowBox[{"U2", " ", "=", " ", 
-  RowBox[{"Simplify", "[", 
-   RowBox[{"TrigReduce", "[", 
-    RowBox[{"X", "*", "P2KS"}], "]"}], "]"}]}]], "Input",
- CellChangeTimes->{{3.897176697247958*^9, 3.897176697764035*^9}},
- ExpressionUUID -> "0467d44f-044e-4732-9c03-30b987e78c6d"],
-
-Cell[BoxData[
- RowBox[{"U2KS", " ", "=", " ", 
-  RowBox[{"FullSimplify", "[", 
-   RowBox[{"TrigReduce", "[", 
-    RowBox[{"X", "*", "P2KS"}], "]"}], "]"}]}]], "Input",
+ RowBox[{"U2KS", " ", "=", " ",
+  RowBox[{"FullSimplify", "[",
+   RowBox[{"TrigReduce", "[",
+    RowBox[{"J2CoeffKS", "*", "P2KS"}], "]"}], "]"}]}]], "Input",
  CellChangeTimes->{{3.8971769591812563`*^9, 3.897176968436028*^9}},
  ExpressionUUID -> "f81e2130-305b-4cb5-b8f1-0126eacdf459"],
 
