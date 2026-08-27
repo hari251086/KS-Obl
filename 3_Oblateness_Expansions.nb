@@ -149,7 +149,7 @@ Cell[BoxData[
         RowBox[{"i", ",",
          RowBox[{"z", "/", "r"}]}], "]"}], "*",
        RowBox[{"(",
-        RowBox[{"i", "+", "1"}], ")"}], "*",
+        RowBox[{"i", "-", "1"}], ")"}], "*",
        RowBox[{"J", "[", "i", "]"}], "*",
        RowBox[{
         RowBox[{"R", "^", "i"}], "/",
