@@ -21,9 +21,9 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status (2026-08-27): only #1, #2 (pending Mathematica confirmation)
-and #5 (deliberately scoped, not solved) remain open — #3–#4 and
-#6–#13 are all closed.** Issue #1's general-n Qᵢ formula matches
+**Status (2026-08-27): only #5 (deliberately scoped, not solved) remains
+open — #1–#4 and #6–#13 are all closed, including real Mathematica-kernel
+confirmation for #1 and #2.** Issue #1's general-n Qᵢ formula matches
 Sharma's original 1993 paper exactly (zero symbolic residual) for
 n=2,3,4 — the published 2018 paper's own n=3,4 closed forms turned out
 to contain errors (traced to their exact origin), inherited into the
@@ -44,13 +44,22 @@ previously a second, independently-buggy Qᵢ attempt — into a matching
 regression harness inside Mathematica. Issues #8–#13 (notebook
 cleanup — dedupe, naming collisions, a KS-substitution helper, splitting
 the unrelated lunar/tesseral block into its own file, a `g`→`E` rename,
-and a `PowerExpand`/`Assumptions` audit) are all done too. Issue #5 (the
-integrated closed form) is a materially larger, open-ended derivation;
-scoped but not attempted — see its comment.
-**The Mathematica-kernel confirmation caveat applies to the notebook
-edits (#1, #2)** — every other closed issue's deliverable was either
-pure Python/sympy or structural/cosmetic (not a new mathematical claim),
-so they're closed outright. See §8 and `ALGORITHM.md` §9.
+and a `PowerExpand`/`Assumptions` audit) are all done too. **Then #1 and
+#2 were closed for real**: Mathematica 10.0 turned out to be installed
+locally (`math.exe`) — running the actual notebook cells through it
+(via `Get[]` + `ToExpression`, since `NotebookEvaluate` needs a FrontEnd
+this headless setup doesn't have) confirmed both fixes correct, and
+surfaced+fixed one genuine implementation gap along the way: `DVu1n[n_]`/
+`Vnrz[n_]` originally differentiated the u1..u4-native `Vn[n]` directly,
+which for concrete integer n let `LegendreP`'s auto-expansion break the
+`ksToRZ` substitution pattern before it could match — mathematically
+still correct (confirmed via constrained `FullSimplify` and a numeric
+spot-check), but a naive `Simplify` check would misleadingly show a
+large nonzero expression. Fixed via the same S,Z-placeholder chain-rule
+pattern notebook 2 already used; re-verified with the real kernel,
+clean 0 residual. Issue #5 (the integrated closed form) is a materially
+larger, open-ended derivation; scoped but not attempted — see its
+comment. See §8 and `ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -99,10 +108,27 @@ check the issue list in §8 for what's planned next.
 
 ## 4. Building / Setup
 
-Not applicable — no build system. Opening the notebooks requires Mathematica
-(the files were last saved from Mathematica 10.0 and 13.2; both are forward/
-backward compatible for these notebooks) or the free Wolfram Engine with the
-Wolfram Notebook front end.
+Not applicable — no build system. Opening the notebooks in the GUI requires
+Mathematica (the files were last saved from Mathematica 10.0 and 13.2; both
+are forward/backward compatible for these notebooks) or the free Wolfram
+Engine with the Wolfram Notebook front end.
+
+**Headless kernel evaluation** (no FrontEnd needed) — Mathematica 10.0 is
+installed on this development machine at
+`C:\Program Files\Wolfram Research\Mathematica\10.0\math.exe`.
+`NotebookEvaluate` doesn't work without a running FrontEnd (`FrontEndObject::notavail`),
+but a `.nb` file *is* valid Wolfram Language syntax — `Get["file.nb"]`
+parses it into a `Notebook[{Cell[...], ...}]` expression directly (also a
+free syntax-validity check for any hand-edited `.nb`). Extract an `"Input"`
+cell's `BoxData` and run `ReleaseHold[ToExpression[boxes, StandardForm, HoldComplete]]`
+to evaluate it exactly as the front end would on Shift+Enter — this is how
+issues #1 and #2's fixes were confirmed against the real kernel, not just
+bracket-balance-checked. Two gotchas hit while doing this: `StringStartsQ`
+doesn't exist in Mathematica 10.0 (use `StringMatchQ[str, prefix~~___]`
+instead); and evaluating a whole notebook top-to-bottom can be very slow
+once cells build large symbolic expressions (minutes, sometimes timing
+out) — extracting and evaluating just the specific cells under test is
+far faster and usually sufficient.
 
 ## 5. Running
 
@@ -157,7 +183,7 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 
 ## 8. Known Issues / Limitations
 
-- **Issue #1 — RESOLVED analytically, not yet applied to the notebook.**
+- **Issue #1 — RESOLVED and closed, confirmed by the real Mathematica kernel.**
   See the issue #1 discussion thread (three comments) and
   `analysis/qi_general_n_investigation.py` for the full derivation record:
   - u_{i+2} branch of the existing `dalfa[m_]`/`U2` construction is
@@ -186,23 +212,31 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
     cells) — the old buggy `U2` construction is kept, renamed `U2old`
     and disconnected, purely for the issue record. Verified
     mathematically (sympy, zero residual against Sharma 1993) before
-    writing the notebook edit, and bracket-balance-checked after — but
-    **not yet evaluated in an actual Mathematica kernel**, so issue #1
-    stays open pending that confirmation.
+    writing the notebook edit, and bracket-balance-checked after —
+    **then confirmed against the real Mathematica 10.0 kernel** (found
+    installed locally, see §4): `Q1n[2]`, `Q1n[3]`, `Q1n[4]` reduce
+    exactly to 0 against ground truth. That run also surfaced a real
+    (if non-fatal) implementation gap in `DVu1n[n_]`/`Vnrz[n_]` —
+    LegendreP's auto-expansion for integer n broke the `ksToRZ`
+    substitution pattern before it could match — fixed via the same
+    S,Z-placeholder chain-rule pattern notebook 2 already used;
+    re-verified, clean 0 via plain `Simplify` now. Closed.
   - **Bonus finding**: the published 2018 AIAA journal paper's Eq (3) is
     also missing a minus sign (`dβᵢ/dE`) relative to the author's own
     PhD thesis (Ch.3, Eq 3.4) and to Sharma 1993's own Eq (4) — the
     thesis and Sharma 1993 should be treated as more authoritative
     than the 2018 journal PDF whenever they disagree.
-- Issue #2 — **fixed, then amended by #4.** The general-n dτ/dE radial
-  term (`3_Oblateness_Expansions.nb`) had a malformed `LegendreP` call
+- Issue #2 — **fixed, then amended by #4, closed with real kernel
+  confirmation.** The general-n dτ/dE radial term
+  (`3_Oblateness_Expansions.nb`) had a malformed `LegendreP` call
   (`LegendreP[z/r, {i,2,n}]`, the `Sum`'s iterator pasted into the wrong
   argument slot) and was missing the equatorial-radius factor `R^i`.
   Corrected to `1 + Sum[(i+1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`,
   matching the 2018 paper's own Eq. (2) exactly (sympy-verified) — but
-  see #4, which found that coefficient itself is wrong. Same caveat as
-  #1: notebook edit not yet evaluated in an actual Mathematica kernel,
-  so the issue stays open pending that.
+  see #4, which found that coefficient itself is wrong. Extracted the
+  actual cell from the file and evaluated it in the real Mathematica
+  10.0 kernel: reduces to `(k-1)*J[k]*(R/r)^k*P_k(z/r)` per degree
+  exactly, 0 residual at n=2,3,4. Closed.
 - Issue #4 — **fixed, and found a second paper errata.** Validating the
   general-n dτ/dE bracket against ground truth (not just re-deriving from
   the paper's own Eq. (2)) found **the 2018 paper's own Eq. (2)
@@ -243,10 +277,21 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   positivity assumption implicit. All structural/cosmetic, not new
   mathematical claims — closed without waiting on Mathematica-kernel
   confirmation, unlike #1/#2.
-- Open GitHub issues (all on `HS-dev`): only **#1, #2** (critical fixes,
-  applied, pending Mathematica-kernel confirmation) and **#5** (scoped,
-  not attempted) remain open. #3–#4 and #6–#13 are all closed.
+- Open GitHub issues (all on `HS-dev`): only **#5** (scoped, not
+  attempted) remains open. #1–#4 and #6–#13 are all closed.
 
+- **2026-08-27 (issues #1, #2 closed with real Mathematica-kernel
+  confirmation)** — Found Mathematica 10.0 installed locally
+  (`math.exe`) and ran the actual notebook cells through it directly
+  (`Get[]` + `ToExpression`, since `NotebookEvaluate` needs a FrontEnd
+  this headless setup doesn't have — see §4). Confirmed issue #1's
+  `Q1n[n]` and issue #2's general-n radial term both correct, and
+  surfaced+fixed a genuine implementation gap in `DVu1n[n_]`/`Vnrz[n_]`
+  along the way (LegendreP's auto-expansion for integer n broke the
+  `ksToRZ` substitution pattern, mathematically still correct but a
+  naive Simplify check misleadingly showed nonzero) — fixed via the
+  S,Z-placeholder pattern notebook 2 already used, re-verified with the
+  real kernel, clean 0. Only #5 remains open now.
 - **2026-08-27 (issues #8–#13 closed)** — Notebook cleanup pass across
   `1_Oblateness_Expressions.nb` and `3_Oblateness_Expansions.nb`. See
   bullet above for detail; full rationale in each issue's closing comment.
