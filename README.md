@@ -21,14 +21,18 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: issue #1's general-n Qᵢ fix has been applied to notebook 1.**
-The formula matches Sharma's original 1993 paper exactly (zero symbolic
-residual) for n=2,3,4 — the published 2018 paper's own n=3,4 closed
-forms turned out to contain errors (traced to their exact origin),
-inherited into the thesis and the working FORTRAN code. `1_Oblateness_
-Expressions.nb`'s `dalfa[m_]` now uses the validated, arbitrary-n
-formula; **not yet confirmed by evaluating it in an actual Mathematica
-kernel**. Issue #2 remains open. See §8 and `ALGORITHM.md` §9.
+**Status: issues #1 and #2's fixes have both been applied.** Issue #1's
+general-n Qᵢ formula matches Sharma's original 1993 paper exactly (zero
+symbolic residual) for n=2,3,4 — the published 2018 paper's own n=3,4
+closed forms turned out to contain errors (traced to their exact
+origin), inherited into the thesis and the working FORTRAN code.
+`1_Oblateness_Expressions.nb`'s `dalfa[m_]` now uses the validated,
+arbitrary-n formula. Issue #2's general-n dτ/dE radial term
+(`3_Oblateness_Expansions.nb`) had a malformed `LegendreP` call and a
+missing `R^i` factor; corrected to match paper Eq. (2)'s dimensionless
+form (sympy-verified). **Neither fix is yet confirmed by evaluating it
+in an actual Mathematica kernel** — both issues remain open pending
+that. See §8 and `ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -151,9 +155,14 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
     PhD thesis (Ch.3, Eq 3.4) and to Sharma 1993's own Eq (4) — the
     thesis and Sharma 1993 should be treated as more authoritative
     than the 2018 journal PDF whenever they disagree.
-- Issue #2 — the only existing attempt at a general-n dτ/dE radial term
-  (`3_Oblateness_Expansions.nb`) has a malformed `LegendreP` call and is
-  missing the equatorial-radius factor R^n. Not yet investigated further.
+- Issue #2 — **fixed.** The general-n dτ/dE radial term
+  (`3_Oblateness_Expansions.nb`) had a malformed `LegendreP` call
+  (`LegendreP[z/r, {i,2,n}]`, the `Sum`'s iterator pasted into the wrong
+  argument slot) and was missing the equatorial-radius factor `R^i`.
+  Corrected to `1 + Sum[(i+1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`,
+  matching paper Eq. (2)'s dimensionless form exactly (sympy-verified).
+  Same caveat as #1: not yet evaluated in an actual Mathematica kernel,
+  so the issue stays open pending that.
 - **No closed-form (integrated) general-n solution exists yet** — the
   notebooks currently only reach the derivative-level (dτ/dE, dQᵢ) forms,
   not the paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) solution.
@@ -165,6 +174,13 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   core general-n derivation (P1), #5–#7 integration/validation (P2), #8–#11
   notebook cleanup (P3), #12–#13 minor polish (P4).
 
+- **2026-08-27 (fix applied)** — Fixed issue #2: corrected
+  `3_Oblateness_Expansions.nb`'s malformed `LegendreP[z/r, {i,2,n}]` call
+  (iterator pasted into the wrong argument slot) and added the missing
+  `R^i` factor. New form matches paper Eq. (2)'s dimensionless
+  `1 + Σ(n+1)Jₙ(R/r)ⁿPₙ(z/r)` exactly (sympy-verified, zero residual);
+  bracket-balance-checked. Not yet confirmed in an actual Mathematica
+  kernel.
 - **2026-07-30 (fix applied)** — Rewrote `1_Oblateness_Expressions.nb`'s
   `dalfa[m_]` to use the validated general-n formula (new `Vn`/`DVu1n`/
   `Vnrz`/`Q1n` helper cells), replacing the buggy `U2` construction
