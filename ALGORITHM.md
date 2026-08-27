@@ -15,8 +15,10 @@ to contain errors themselves: the Qᵢ appendix box for n≥3, and (found later,
 via issue #4) the dτ/dE bracket's own Eq. (2) coefficient — see §9. The
 Qᵢ(n) and general-n radial-term defects found by a hand-plus-computer-algebra
 review (issues #1–#4) are all fixed and validated against ground truth (zero
-symbolic residual at n=3,4, clean-constant shape match at n=2); remaining
-work is the integrated closed form (#5) — see §9.
+symbolic residual at n=3,4, clean-constant shape match at n=2) — and, as of
+2026-08-27, confirmed against the actual Mathematica kernel installed on
+this machine, not just sympy cross-checks (see §9). Remaining work is the
+integrated closed form (#5) — see §9.
 
 ## 2. Problem Statement
 
@@ -205,10 +207,19 @@ validated:
   themselves wrong — n=3 missing a factor of 3, n=4 a genuine shape
   error), but against Sharma 1993's original Eq(11)/(12) (zero symbolic
   residual at n=3,4) and the bulletproof FORTRAN-sourced (`AJ234n.F`)
-  target at n=2 (clean-constant shape match). Not yet evaluated in an
-  actual Mathematica kernel — issue #1 stays open pending that; #3 is
-  closed since its deliverable was the Python-side `Qi(n)` function and
-  verification, which needs no kernel.
+  target at n=2 (clean-constant shape match). **Then confirmed against
+  the actual Mathematica 10.0 kernel (2026-08-27)** — found installed
+  locally, extracted the real cell content via `Get[]`, and verified
+  `Q1n[2]`, `Q1n[3]`, `Q1n[4]` all reduce exactly to 0 against ground
+  truth. That run also caught a genuine (if non-fatal) implementation
+  gap: `DVu1n[n_]`/`Vnrz[n_]` originally differentiated the u1..u4-native
+  `Vn[n]` directly, and for concrete integer n `LegendreP`'s
+  auto-expansion broke the `ksToRZ` substitution pattern before it could
+  match — the formula was still correct (confirmed via constrained
+  `FullSimplify` and a numeric spot-check), but a naive `Simplify` check
+  showed a misleadingly large nonzero result. Fixed via the S,Z-placeholder
+  chain-rule pattern notebook 2 already used; clean 0 via plain `Simplify`
+  now. Both issue #1 and #3 are closed.
 - ~~**The general-n radial term (3_Oblateness_Expansions.nb) is malformed
   and incomplete.**~~ **Fixed (issue #2), then amended (issue #4).**
   `LegendreP[z/r, {i,2,n}]` had the `Sum`'s own iterator pasted into the
@@ -221,10 +232,11 @@ validated:
   coefficient `(n-1)` instead — the same class of error as the Qᵢ
   appendix-box errata above, this time in dτ/dE. Cell now reads
   `1 + Sum[(i-1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`. Full
-  derivation: `analysis/dtau_general_n_investigation.py`. Not yet
-  evaluated in an actual Mathematica kernel — same caveat as issue #1's
-  fix, though #4 (like #3) is closed since its own deliverable was the
-  Python-side verification.
+  derivation: `analysis/dtau_general_n_investigation.py`. **Confirmed
+  against the actual Mathematica 10.0 kernel (2026-08-27)**: extracted
+  the cell directly from the file, evaluated it, matches
+  `(k-1)*J[k]*(R/r)^k*P_k(z/r)` per degree exactly, 0 residual at
+  n=2,3,4. Issues #2 and #4 (like #3) are both closed.
 - ~~**`2_Oblateness_Verifications.nb`'s alternate Qᵢ construction is also
   unvalidated**~~ **Resolved (issue #7).** It likewise retained an
   uncancelled `(r²−z²)` term, same defect class as the old `U2`. Converted
@@ -270,12 +282,23 @@ validated:
   built-in Euler's-number constant). Every `PowerExpand` call in
   notebook 1 is now wrapped in `Assuming[zrAssumptions, ...]` (#13)
   instead of leaving the r>0/-r≤z≤r positivity assumption implicit. All
-  structural/cosmetic — not new mathematical claims — so closed without
-  waiting on Mathematica-kernel confirmation, unlike #1/#2.
+  structural/cosmetic — not new mathematical claims — closed without
+  waiting on Mathematica-kernel confirmation, which #1/#2 got separately
+  (see below).
+- **Issues #1, #2 confirmed against the real Mathematica kernel
+  (2026-08-27), then closed.** Mathematica 10.0 turned out to be
+  installed locally on this machine; `NotebookEvaluate` needs a running
+  FrontEnd this headless setup doesn't have, but `Get["file.nb"]` parses
+  a notebook directly into its `Notebook[{Cell[...],...}]` expression
+  (itself a free syntax-validity check), and extracting+evaluating an
+  `"Input"` cell's `BoxData` via `ToExpression[boxes, StandardForm, HoldComplete]`
+  reproduces exactly what Shift+Enter does. Confirmed #1's `Q1n[n]` and
+  #2's general-n radial term both correct this way — see the two bullets
+  above for detail, including the `DVu1n`/`Vnrz` implementation gap this
+  run surfaced and fixed.
 - Full defect writeup, sympy evidence, and the associated performance/
   structure findings are also captured in issues #1–#13 on this repo's
-  tracker (all filed 2026-07-26; only #1, #2, #5 remain open as of
-  2026-08-27).
+  tracker (all filed 2026-07-26; only #5 remains open as of 2026-08-27).
 
 ## 10. Dependencies
 
