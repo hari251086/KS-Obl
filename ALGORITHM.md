@@ -9,11 +9,16 @@ gives closed-form Kustaanheimo–Stiefel (KS) regular-element perturbation
 equations for Earth's zonal-harmonic oblateness fixed at J₂, J₃, and J₄. This
 repo's goal is a **generalized Jₙ** version of that same theory, for
 arbitrary zonal-harmonic degree n, derived symbolically in Mathematica and
-verified against the paper's own published, numerically-validated n=2,3,4
-results before trusting any higher-n output. As of this writing, the
-generalization is **not complete and not correct**: two confirmed defects
-(§9) block it, found by a hand-plus-computer-algebra review of the three
-notebooks against the paper's PDF text layer.
+verified against ground-truth n=2,3,4 results before trusting any higher-n
+output — **not** the paper's own published closed forms, which turned out
+to contain errors themselves: the Qᵢ appendix box for n≥3, and (found later,
+via issue #4) the dτ/dE bracket's own Eq. (2) coefficient — see §9. The
+Qᵢ(n) and general-n radial-term defects found by a hand-plus-computer-algebra
+review (issues #1–#4) are all fixed and validated against ground truth (zero
+symbolic residual at n=3,4, clean-constant shape match at n=2) — and, as of
+2026-08-27, confirmed against the actual Mathematica kernel installed on
+this machine, not just sympy cross-checks (see §9). Remaining work is the
+integrated closed form (#5) — see §9.
 
 ## 2. Problem Statement
 
@@ -22,7 +27,9 @@ to degree 4 (its Eqs. 1–3), are:
 
 ```
 dw/dE  = −(r/8w²)(∂V/∂t) − (1/2w) d/dE(du/dE · Lᵀ P) = 0        (1)
-dτ/dE  = (μ/8w³)[1 + Σₙ₌₂⁴ (n+1) Jₙ (R/r)ⁿ Pₙ(z/r)]              (2)
+dτ/dE  = (μ/8w³)[1 + Σₙ₌₂⁴ (n+1) Jₙ (R/r)ⁿ Pₙ(z/r)]              (2)  [as printed —
+                                                                        coefficient
+                                                                        is wrong, see §9]
 dαᵢ/dE = Qᵢ sin(E/2);   dβᵢ/dE = Qᵢ cos(E/2)                     (3)
 ```
 
@@ -32,9 +39,12 @@ where `Pₙ` is the degree-n Legendre polynomial, `z/r = sin δ` (declination),
 paper's appendix. **The problem this repo solves** is deriving the general-n
 analogue of Eq. (2)'s bracket and Eq. (3)'s `Qᵢ` — i.e. replacing the fixed
 n=2,3,4 sum with a term valid for any n — while remaining exactly consistent
-with the paper's n=2,3,4 closed forms as a special case. "Correct" means:
-the general-n formula, evaluated at n=2, 3, or 4, reduces algebraically
-(not just numerically) to the paper's own published expression for that n.
+with **ground truth** (Sharma 1993 / the author's thesis) at n=2,3,4, which
+is not always the same as the paper's own published expression for that n —
+see §9 for both confirmed instances (Qᵢ at n=3,4; the dτ/dE coefficient).
+"Correct" means: the general-n formula, evaluated at n=2, 3, or 4, reduces
+algebraically (not just numerically) to the verified ground-truth expression
+for that n.
 
 ## 3. Inputs
 
@@ -46,8 +56,10 @@ Symbolic, not numeric/file-based:
   radial distance r via the standard KS transformation
   (r = u1²+u2²+u3²+u4², z = 2(u1u3+u2u4)).
 - The regular-element ansatz uᵢ(E) = αᵢ cos(E/2) + βᵢ sin(E/2), E being the
-  paper's generalized eccentric anomaly (called `g` in
-  `3_Oblateness_Expansions.nb` — see §9).
+  paper's generalized eccentric anomaly — `\[CapitalEpsilon]` in
+  `3_Oblateness_Expansions.nb` (renamed from `g`, issue #12; not plain
+  `E`, which collides with Mathematica's built-in Euler's-number
+  constant).
 
 ## 4. Core Algorithm
 
@@ -66,32 +78,42 @@ The derivation, as currently laid out across the three notebooks:
    a second, independent attempt at the same Qᵢ quantity, built from the
    standard solid-zonal-harmonic gradient identity (expressing the gradient
    of Rⁿ Jₙ Pₙ(z/r)/rⁿ⁺¹ via Pₙ and Pₙ₊₁) rather than direct differentiation.
-   **This is the piece confirmed broken — see §9, issue tracked as #1.**
+   **This was broken; fixed via issues #1/#3 — see §9.** Replaced by the
+   validated `Qᵢ(n)` = `Λᵢ` = `(1/(2w²))·[(Vₙ/2)·uᵢ + (r/4)·∂Vₙ/∂uᵢ]`
+   formula, derived from the direct-differentiation cells in step 2 rather
+   than the Legendre-recursion shortcut.
 4. **KS↔Cartesian trig expansion** (`3_Oblateness_Expansions.nb`): substitute
    the regular-element ansatz uᵢ = αᵢcos(g/2)+βᵢsin(g/2) into x, y, z, r and
    reduce to compact multiple-angle trig form via `TrigReduce`, then build
    P₂(z/r) in that form as the concrete J₂ worked example.
 5. **General-n radial term** (`3_Oblateness_Expansions.nb`, single cell): the
    only existing attempt at generalizing Eq. (2)'s bracket to arbitrary n.
-   **Confirmed malformed and dimensionally incomplete — issue #2.**
-6. **Verification pass** (`2_Oblateness_Verifications.nb`): a third,
-   independently-written Qᵢ construction (generic `ui`/`uj` rather than
-   hardcoded u1/u3), intended as a cross-check of step 3. Predates the
-   2026-03-28 revision to notebooks 1 and 3, and — checked the same way as
-   step 3 — also does not cleanly reduce to the paper's closed form.
+   **Was malformed and dimensionally incomplete (issue #2); also inherited
+   the paper's own wrong `(n+1)` coefficient (issue #4). Both fixed.**
+6. **Regression harness** (`2_Oblateness_Verifications.nb`): originally a
+   third, independently-written Qᵢ construction (generic `ui`/`uj` rather
+   than hardcoded u1/u3), intended as a cross-check of step 3 — but also
+   buggy (same defect class as step 3's old `U2`), untouched since
+   2021-07-23, and never validated. **Converted (issue #7)** into a
+   standing regression harness: re-derives step 3's validated `Q1n[n]`
+   independently and diffs it against ground truth for n=2,3,4, asserting
+   an exact zero residual. Old construction kept as `dalfa_old`,
+   disconnected, for the record.
 
 ```mermaid
 flowchart TD
     A["Potential V(r,z), V(u)\n(1_Oblateness_Expressions.nb)"] --> B["Direct diff. DVu1..DVu4\nVERIFIED CORRECT (plain calculus)"]
-    A --> C["Legendre-recursion shortcut\nU2 / dalfa[m_]\nCONFIRMED BROKEN — issue #1"]
-    D["Regular-element ansatz\n(3_Oblateness_Expansions.nb)"] --> E["General-n radial term\nMALFORMED + missing R^n — issue #2"]
-    F["2_Oblateness_Verifications.nb\nalternate Qi, also unvalidated"]
-    B -.->|"not yet done — issue #3"| G["General-n Qi\n(target)"]
-    C -.->|blocked| G
-    E -.->|"issue #4"| H["General-n dτ/dE\n(target)"]
-    G -.->|"issue #5"| I["Integrated closed form\nτ(E), Δζi(E)\n(paper Eqs. 8-9 analogue)"]
+    A --> C["Legendre-recursion shortcut\nU2old / dalfa[m_]\nWAS BROKEN — replaced, issue #1"]
+    D["Regular-element ansatz\n(3_Oblateness_Expansions.nb)"] --> E["General-n radial term\nFIXED — issues #2, #4"]
+    F["2_Oblateness_Verifications.nb\nregression harness — issue #7 DONE"]
+    B -->|"issue #1/#3 — DONE"| G["General-n Qi(n)\nvalidated n=2,3,4"]
+    G --> F
+    E -->|"issue #4 — DONE"| H["General-n dτ/dE(n)\nvalidated n=2,3,4"]
+    G -->|"issue #6 — DONE"| K["RK4/NUM harness\nQi(n)/dtau(n) vs raw ODE\nvalidated n=2..6"]
+    H --> K
+    G -.->|"issue #5 — SCOPED, not attempted"| I["Integrated closed form\nτ(E), Δζi(E)\n(paper Eqs. 8-9 analogue)"]
     H -.-> I
-    I -.->|"issue #6"| J["Numerical validation\n(KSANAL vs NUM, general n)"]
+    K -.->|"would validate #5's result\nat n≥5 once it exists"| I
 ```
 
 ## 5. Key Equations / Physics
@@ -133,66 +155,150 @@ published n=2,3,4 expressions as special cases.
 Not applicable in the runtime sense — this is symbolic algebra, not a
 numerical pipeline, and the shared `GitHub\CLAUDE.md` 4-core cap has nothing
 to bound here (Mathematica kernel evaluation is single-threaded for these
-derivations). Worth noting for whoever next opens these notebooks: several
-cells are unnecessarily expensive as written — nested `FullSimplify` calls
-on sub-terms that are simplified again after being summed
-(`1_Oblateness_Expressions.nb`, `uDV[i_]`), the same `FullSimplify[TrigReduce[...]]`
-re-evaluated three times under two variable names
-(`3_Oblateness_Expansions.nb`), and one `TrigExpand` cell whose output grew
-past Mathematica's own front-end size limit (visible directly in the saved
-`.nb` file as `OutputSizeLimit\`Skeleton` markers) where the otherwise
-consistently-used `TrigReduce` would have stayed compact.
+derivations). **Fixed (issues #8, #9, 2026-08-27)**, previously worth
+noting for whoever next opened these notebooks: nested `FullSimplify`
+calls on sub-terms that were simplified again after being summed
+(`1_Oblateness_Expressions.nb`, `uDV[i_]`) now build the raw sum once and
+simplify once; the same `FullSimplify[TrigReduce[...]]` re-evaluated
+three times under two variable names (`3_Oblateness_Expansions.nb`)
+collapsed to a single `U2KS`; and the one `TrigExpand` cell whose output
+grew past Mathematica's own front-end size limit (`OutputSizeLimit\`Skeleton`
+markers in the saved `.nb`) was swapped to the otherwise consistently-used
+`TrigReduce`, which stays compact.
 
 ## 8. Validation & Accuracy
 
-No automated tests exist. The only verification performed to date is a
-one-time manual pass (documented here, not yet turned into a repeatable
-check — see issue #7): the paper's Qᵢ formula was extracted from the PDF's
-embedded text layer (not re-OCR'd from the rendered page, to avoid
-transcription error in the coefficients being checked), then each
-notebook's generalized-n formula was expanded symbolically with sympy and
-compared term-by-term against the paper's n=2 and n=3 closed forms. That
-pass is what surfaced both defects in §9. No comparison against direct
-numerical integration (the paper's own validation method, Eq. 10's bilinear
-relation check) has been attempted for any n.
+Verification exists at three levels now: the original one-time manual pass
+(the paper's Qᵢ formula extracted from the PDF's embedded text layer, not
+re-OCR'd, then each notebook's generalized-n formula expanded symbolically
+with sympy and compared term-by-term against ground truth — this is what
+surfaced the defects in §9); the `analysis/*.py` sympy scripts, which make
+that check repeatable and assert-based (issues #3, #4); and — **issue #7,
+done** — `2_Oblateness_Verifications.nb` itself is now a standing,
+re-runnable regression harness inside Mathematica, not just Python, so a
+future change to the formula can't silently regress without a check
+somewhere flagging it. `analysis/num_harness_general_n.py` (issue #6, done)
+adds actual numerical integration on top of the symbolic checks — comparing
+the raw regularized ODE against the Qᵢ(n)/dτ(n) system directly (~1e-11
+agreement, n=2..6). This is not the same thing as the paper's own
+validation method (Eq. 10's bilinear-relation check on an *integrated*
+trajectory) — that still needs issue #5's closed form first, and remains
+untested for any n.
 
 ## 9. Known Limitations
 
-**The generalized-n formulas do not yet work.** Two confirmed defects,
-both found by symbolic cross-check against the paper (not by inspection
-alone):
+**The Qᵢ(n) and general-n radial-term defects are fixed (issues #1–#4).**
+Three confirmed defects, all found by symbolic cross-check against
+ground truth (not by inspection alone), have been corrected and
+validated:
 
-- **`dalfa[m_]`/`U2` (1_Oblateness_Expressions.nb) does not reduce to the
-  paper's Qᵢ at n=2 or n=3.** The `u_{i+2}` branch is an exact,
-  r/z-independent sign flip (constant ratio −1 at n=2, −3 at n=3); the
-  `uᵢ` branch is structurally wrong (uncancelled `(r²−z²)`, wrong-degree
-  polynomial). This is the formula meant to seed the Jₙ generalization —
-  as-is, the error propagates into every derived term. **Fix path**: rebuild
-  from the `DVu1`..`DVu4` direct-differentiation cells in the same
-  notebook, which are correct by construction (plain calculus, sympy
-  reproduces them exactly), then re-derive Qᵢ from those rather than the
-  Legendre-recursion shortcut.
-- **The general-n radial term (3_Oblateness_Expansions.nb) is malformed and
-  incomplete.** `LegendreP[z/r, {i,2,n}]` has the `Sum`'s own iterator
-  pasted into the wrong argument slot (should be `LegendreP[i, z/r]`), and
-  the term is missing the `R^i` equatorial-radius factor entirely —
-  dimensionally inconsistent with paper Eq. (2)'s `(R/r)ⁿ`.
-- **`2_Oblateness_Verifications.nb`'s alternate Qᵢ construction is also
-  unvalidated** — checked the same way, it likewise retains an uncancelled
-  `(r²−z²)` term. It has not been updated since 2021-07-23, predating the
-  2026-03-28 revision to the other two notebooks, so it may simply be
-  stale rather than a second independent confirmation of anything.
+- ~~**`dalfa[m_]`/`U2` (1_Oblateness_Expressions.nb) does not reduce to the
+  paper's Qᵢ at n=2 or n=3.**~~ **Fixed (issues #1, #3).** The `u_{i+2}`
+  branch had an exact, r/z-independent sign flip (constant ratio −1 at
+  n=2, −3 at n=3); the `uᵢ` branch was structurally wrong (uncancelled
+  `(r²−z²)`, wrong-degree polynomial). Replaced with the validated
+  `Qᵢ(n) = Λᵢ = (1/(2w²))·[(Vₙ/2)·uᵢ + (r/4)·∂Vₙ/∂uᵢ]` formula, rebuilt
+  from the `DVu1`..`DVu4` direct-differentiation cells rather than the
+  Legendre-recursion shortcut, and applied to notebook 1's `dalfa[m_]`
+  (old construction kept as `U2old`, disconnected, for the record).
+  Formally verified (`analysis/qi_general_n_investigation.py`,
+  `verify_Qi_n234()`, assert-based): **not** against the 2018 paper's own
+  n=3,4 closed forms (which finding 8 in that script proved are
+  themselves wrong — n=3 missing a factor of 3, n=4 a genuine shape
+  error), but against Sharma 1993's original Eq(11)/(12) (zero symbolic
+  residual at n=3,4) and the bulletproof FORTRAN-sourced (`AJ234n.F`)
+  target at n=2 (clean-constant shape match). **Then confirmed against
+  the actual Mathematica 10.0 kernel (2026-08-27)** — found installed
+  locally, extracted the real cell content via `Get[]`, and verified
+  `Q1n[2]`, `Q1n[3]`, `Q1n[4]` all reduce exactly to 0 against ground
+  truth. That run also caught a genuine (if non-fatal) implementation
+  gap: `DVu1n[n_]`/`Vnrz[n_]` originally differentiated the u1..u4-native
+  `Vn[n]` directly, and for concrete integer n `LegendreP`'s
+  auto-expansion broke the `ksToRZ` substitution pattern before it could
+  match — the formula was still correct (confirmed via constrained
+  `FullSimplify` and a numeric spot-check), but a naive `Simplify` check
+  showed a misleadingly large nonzero result. Fixed via the S,Z-placeholder
+  chain-rule pattern notebook 2 already used; clean 0 via plain `Simplify`
+  now. Both issue #1 and #3 are closed.
+- ~~**The general-n radial term (3_Oblateness_Expansions.nb) is malformed
+  and incomplete.**~~ **Fixed (issue #2), then amended (issue #4).**
+  `LegendreP[z/r, {i,2,n}]` had the `Sum`'s own iterator pasted into the
+  wrong argument slot and was missing the `R^i` equatorial-radius factor
+  — fixed in #2 to `1 + Sum[(i+1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`,
+  matching the 2018 paper's own Eq. (2) exactly. Issue #4's independent
+  ground-truth validation then found the paper's own `(n+1)` coefficient
+  is itself wrong: Sharma 1993's Eq(2)→Eq(8) chain and the thesis's
+  Eq(2.56) both reduce, symbolically and exactly (zero residual), to
+  coefficient `(n-1)` instead — the same class of error as the Qᵢ
+  appendix-box errata above, this time in dτ/dE. Cell now reads
+  `1 + Sum[(i-1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`. Full
+  derivation: `analysis/dtau_general_n_investigation.py`. **Confirmed
+  against the actual Mathematica 10.0 kernel (2026-08-27)**: extracted
+  the cell directly from the file, evaluated it, matches
+  `(k-1)*J[k]*(R/r)^k*P_k(z/r)` per degree exactly, 0 residual at
+  n=2,3,4. Issues #2 and #4 (like #3) are both closed.
+- ~~**`2_Oblateness_Verifications.nb`'s alternate Qᵢ construction is also
+  unvalidated**~~ **Resolved (issue #7).** It likewise retained an
+  uncancelled `(r²−z²)` term, same defect class as the old `U2`. Converted
+  into a standing regression harness (kept as `dalfa_old`, disconnected,
+  for the record) that re-derives the validated `Q1n[n]` independently and
+  diffs it against ground truth at n=2,3,4 — zero residual, sympy-verified
+  fresh outside the notebook too.
 - **No integrated closed form exists** — the derivation currently only
-  reaches derivative-level quantities (dτ/dE, dQᵢ/dE-equivalent), not the
-  paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) via the Λ_p^{kn}
-  transcendental-function machinery, generalized to arbitrary n.
-- **No numerical validation of any kind** — the paper validates its J₂–J₄
-  solution against direct numerical integration to ~10⁻⁴–10⁻⁷ relative
-  accuracy (bilinear relation check, Eq. 10); nothing equivalent exists
-  here for any n, fixed or general.
+  reaches derivative-level quantities (dτ/dE(n), Qᵢ(n)), not the paper's
+  Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E). **Scoped (issue #5, not yet
+  attempted)**: the Λ_p^{kn} transcendental function itself is already
+  general in (k,n,p) — no work needed there. The blocker is the separate
+  A_nm/B,C,D,F trig-expansion coefficient system, which the paper only
+  builds out to J₄'s required depth (degree 4); generalizing it means
+  re-deriving that multinomial-in-trig-basis recursion for arbitrary
+  degree, not reusing the paper's per-n-hardcoded values. Unlike issues
+  #1–#4, **no ground truth exists for n≥5** (Sharma never published past
+  J₄) — correctness beyond n=4 can only be checked against direct
+  numerical integration, which is why #6's harness should be built before
+  or alongside #5 rather than after it (see full scoping comment on #5).
+- ~~**No numerical validation of any kind**~~ **Done at the differential
+  level (issue #6).** `analysis/num_harness_general_n.py` numerically
+  integrates two exactly-equivalent formulations of the same physics —
+  the raw regularized `u_i'' + u_i/4 = ...` ODE (thesis Eq 2.55),
+  independent of Qᵢ(n)/dτ(n); and the Qᵢ(n)/dτ(n) variation-of-parameters
+  system — and confirms they agree to ~1e-11 relative error (scipy RK45,
+  rtol=1e-12) for **n=2,3,4,5,6**, including n=5,6 where no published
+  ground truth exists anywhere. This validates the differential-level
+  formulas directly; it is not the paper's own bilinear-relation/Eq.(10)
+  check on an *integrated* trajectory, which still needs #5's closed form
+  first. Two setup bugs were found and fixed along the way (not in the
+  validated formulas): `w` is not a free parameter — it must satisfy
+  `w² = (μ - r·Vₙ)/(2r + 8|u*|²)`, tying it to the chosen `(u0,u0*)`; and
+  the first-choice initial condition produced a genuine near-collision
+  trajectory once the Jₙ force was added, fixed with an orthogonal
+  `u0·u0*=0` pair.
+- ~~**Notebook cleanup: dedup, naming collisions, a blown-up cell,
+  the unrelated lunar block, `g`→`E`, `PowerExpand` safety**~~
+  **All fixed (issues #8–#13, 2026-08-27).** See §7 (dedup/blowup, #8/#9);
+  §4 step 6 and §5's identifier list (naming, #10; lunar/tesseral split,
+  #11). Notebook 3's independent variable is now `\[CapitalEpsilon]`, not
+  `g` (#12, matching the paper's E without colliding with Mathematica's
+  built-in Euler's-number constant). Every `PowerExpand` call in
+  notebook 1 is now wrapped in `Assuming[zrAssumptions, ...]` (#13)
+  instead of leaving the r>0/-r≤z≤r positivity assumption implicit. All
+  structural/cosmetic — not new mathematical claims — closed without
+  waiting on Mathematica-kernel confirmation, which #1/#2 got separately
+  (see below).
+- **Issues #1, #2 confirmed against the real Mathematica kernel
+  (2026-08-27), then closed.** Mathematica 10.0 turned out to be
+  installed locally on this machine; `NotebookEvaluate` needs a running
+  FrontEnd this headless setup doesn't have, but `Get["file.nb"]` parses
+  a notebook directly into its `Notebook[{Cell[...],...}]` expression
+  (itself a free syntax-validity check), and extracting+evaluating an
+  `"Input"` cell's `BoxData` via `ToExpression[boxes, StandardForm, HoldComplete]`
+  reproduces exactly what Shift+Enter does. Confirmed #1's `Q1n[n]` and
+  #2's general-n radial term both correct this way — see the two bullets
+  above for detail, including the `DVu1n`/`Vnrz` implementation gap this
+  run surfaced and fixed.
 - Full defect writeup, sympy evidence, and the associated performance/
   structure findings are also captured in issues #1–#13 on this repo's
-  tracker (all filed 2026-07-26).
+  tracker (all filed 2026-07-26; only #5 remains open as of 2026-08-27).
 
 ## 10. Dependencies
 

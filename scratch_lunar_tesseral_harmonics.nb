@@ -1,0 +1,444 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Mathematica 10.0' *)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[BoxData["\
+(* Split out of 1_Oblateness_Expressions.nb, issue #11, 2026-08-27. This \
+block builds a general tesseral (associated-Legendre, order-and-degree) \
+lunar gravity potential -- a different problem from the Earth zonal-Jn \
+oblateness derivation the rest of the repo does. It doesn't feed anything \
+else in 1_Oblateness_Expressions.nb and is likely carried over from the \
+companion lunar-perturbation work (Sellamuthu and Sharma 2017, \"Orbit \
+Theory with Lunar Perturbation in Terms of Kustaanheimo-Stiefel Regular \
+Elements\"). Kept here as a standalone scratch notebook in case that work \
+is picked back up; not part of this repo's active Jn generalization. \
+Several unnamed/unassigned scratch cells below are interleaved \
+exploration, not confirmed derivation steps -- evaluate individually and \
+check each cell's own comment/context before trusting its output. *)\
+"], "Input"],
+
+Cell[BoxData[
+ StyleBox[
+  RowBox[{
+   RowBox[{
+    StyleBox["Spherical", "Title",
+     FontSize->18],
+    StyleBox[" ", "Title",
+     FontSize->18],
+    StyleBox["Harmonics", "Title",
+     FontSize->18]}], ";"}], "Title",
+  FontSize->18]], "Input",
+ CellChangeTimes->{{3.8266250135463514`*^9, 3.826625038941044*^9},
+   3.826625121323453*^9, {3.8341946873005943`*^9, 3.834194692284816*^9}}],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"Nord", "=", "7"}], ";"}], "\[IndentingNewLine]",
+ RowBox[{
+  RowBox[{"Do", "[",
+   RowBox[{
+    RowBox[{"Do", "[", "\[IndentingNewLine]",
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{"polcos", "[",
+         RowBox[{"ntry", ",", "mtry"}], "]"}], "=",
+        RowBox[{"Expand", "[",
+         RowBox[{"PowerExpand", "[",
+          RowBox[{
+           RowBox[{"PowerExpand", "[",
+            RowBox[{
+             RowBox[{"TrigExpand", "[",
+              RowBox[{"(",
+               RowBox[{
+                RowBox[{"(",
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"LegendreP", "[",
+                    RowBox[{"ntry", ",", "mtry", ",",
+                    RowBox[{"Sin", "[", "\[CurlyPhi]", "]"}]}], "]"}], "*",
+                   RowBox[{"Cos", "[",
+                    RowBox[{"mtry", "*", "\[Lambda]"}], "]"}]}], "/.",
+                  RowBox[{"{",
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"Sin", "[", "\[CurlyPhi]", "]"}], "^", "2"}],
+                    "\[Rule]",
+                    RowBox[{"1", "-",
+                    RowBox[{
+                    RowBox[{"Cos", "[", "\[CurlyPhi]", "]"}], "^", "2"}]}]}],
+                   "}"}]}], ")"}], "/.",
+                RowBox[{"{",
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"Sin", "[", "\[CurlyPhi]", "]"}], "\[Rule]",
+                   RowBox[{"z", "/", "r"}]}], ",",
+                  RowBox[{
+                   RowBox[{"Cos", "[", "\[CurlyPhi]", "]"}], "\[Rule]",
+                   RowBox[{"rc", "/", "r"}]}]}], "}"}]}], ")"}], "]"}], "/.",
+             RowBox[{"{",
+              RowBox[{
+               RowBox[{
+                RowBox[{"Cos", "[", "\[Lambda]", "]"}], "\[Rule]",
+                RowBox[{"x", "/", "rc"}]}], ",",
+               RowBox[{
+                RowBox[{"Sin", "[", "\[Lambda]", "]"}], "\[Rule]",
+                RowBox[{"y", "/", "rc"}]}]}], "}"}]}], "]"}], "/.",
+           RowBox[{"rc", "\[Rule]",
+            RowBox[{"Sqrt", "[",
+             RowBox[{
+              RowBox[{"x", "^", "2"}], "+",
+              RowBox[{"y", "^", "2"}]}], "]"}]}]}], "]"}], "]"}]}], ";",
+       "\[IndentingNewLine]",
+       RowBox[{
+        RowBox[{"polsin", "[",
+         RowBox[{"ntry", ",", "mtry"}], "]"}], "=",
+        RowBox[{"Expand", "[",
+         RowBox[{"PowerExpand", "[",
+          RowBox[{
+           RowBox[{"PowerExpand", "[",
+            RowBox[{
+             RowBox[{"TrigExpand", "[",
+              RowBox[{"(",
+               RowBox[{
+                RowBox[{"(",
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"LegendreP", "[",
+                    RowBox[{"ntry", ",", "mtry", ",",
+                    RowBox[{"Sin", "[", "\[CurlyPhi]", "]"}]}], "]"}], "*",
+                   RowBox[{"Sin", "[",
+                    RowBox[{"mtry", "*", "\[Lambda]"}], "]"}]}], "/.",
+                  RowBox[{"{",
+                   RowBox[{
+                    RowBox[{
+                    RowBox[{"Sin", "[", "\[CurlyPhi]", "]"}], "^", "2"}],
+                    "\[Rule]",
+                    RowBox[{"1", "-",
+                    RowBox[{
+                    RowBox[{"Cos", "[", "\[CurlyPhi]", "]"}], "^", "2"}]}]}],
+                   "}"}]}], ")"}], "/.",
+                RowBox[{"{",
+                 RowBox[{
+                  RowBox[{
+                   RowBox[{"Sin", "[", "\[CurlyPhi]", "]"}], "\[Rule]",
+                   RowBox[{"z", "/", "r"}]}], ",",
+                  RowBox[{
+                   RowBox[{"Cos", "[", "\[CurlyPhi]", "]"}], "\[Rule]",
+                   RowBox[{"rc", "/", "r"}]}]}], "}"}]}], ")"}], "]"}], "/.",
+             RowBox[{"{",
+              RowBox[{
+               RowBox[{
+                RowBox[{"Cos", "[", "\[Lambda]", "]"}], "\[Rule]",
+                RowBox[{"x", "/", "rc"}]}], ",",
+               RowBox[{
+                RowBox[{"Sin", "[", "\[Lambda]", "]"}], "\[Rule]",
+                RowBox[{"y", "/", "rc"}]}]}], "}"}]}], "]"}], "/.",
+           RowBox[{"rc", "\[Rule]",
+            RowBox[{"Sqrt", "[",
+             RowBox[{
+              RowBox[{"x", "^", "2"}], "+",
+              RowBox[{"y", "^", "2"}]}], "]"}]}]}], "]"}], "]"}]}]}], ",",
+      RowBox[{"{",
+       RowBox[{"mtry", ",", "0", ",", "ntry"}], "}"}]}], "]"}], ",",
+    RowBox[{"{",
+     RowBox[{"ntry", ",", "0", ",", "Nord"}], "}"}]}], "]"}], ";"}]}], "Input",
+ CellChangeTimes->{{3.8076707702899017`*^9, 3.807670910453845*^9}, {
+  3.8076710886463013`*^9, 3.807671088745521*^9}, {3.8262569635287*^9,
+  3.826256963992638*^9}, {3.826257119655472*^9, 3.826257120039423*^9}}],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"Vlunanonkep", "=",
+    RowBox[{"Expand", "[",
+     RowBox[{
+      RowBox[{"-",
+       RowBox[{"(",
+        RowBox[{"GML", "/", "r"}], ")"}]}], "*",
+      RowBox[{"(",
+       RowBox[{"Sum", "[",
+        RowBox[{
+         RowBox[{"Sum", "[",
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"(",
+              RowBox[{"RL", "/", "r"}], ")"}], "^", "n"}], "*",
+            RowBox[{"(",
+             RowBox[{
+              RowBox[{
+               RowBox[{"Cnm", "[",
+                RowBox[{"n", ",", "m"}], "]"}],
+               RowBox[{"polcos", "[",
+                RowBox[{"n", ",", "m"}], "]"}]}], "+",
+              RowBox[{
+               RowBox[{"Snm", "[",
+                RowBox[{"n", ",", "m"}], "]"}],
+               RowBox[{"polsin", "[",
+                RowBox[{"n", ",", "m"}], "]"}]}]}], ")"}]}], ",",
+           RowBox[{"{",
+            RowBox[{"m", ",", "0", ",", "n"}], "}"}]}], "]"}], ",",
+         RowBox[{"{",
+          RowBox[{"n", ",", "1", ",", "Nord"}], "}"}]}], "]"}], ")"}]}],
+     "]"}]}], ";"}], " "}], "\[IndentingNewLine]",
+ RowBox[{
+  RowBox[{"(*",
+   RowBox[{
+    RowBox[{
+    "Potential", " ", "of", " ", "the", " ", "Earth", " ", "in", " ",
+     "spherical", " ", "coordinates", " ", "using", " ", "Normalized", " ",
+     "Legendre", " ", "Polynomial", " ", "formula"}], " ", "\[Rule]",
+    RowBox[{"check", " ", "this", " ",
+     RowBox[{"formula", "!"}]}]}], "*)"}]}]}], "Input",
+ CellChangeTimes->{{3.8075970547544937`*^9, 3.807597062365588*^9}, {
+   3.807597191504787*^9, 3.807597198547492*^9}, {3.8075973936738167`*^9,
+   3.807597407976919*^9}, {3.807597655651181*^9, 3.807597688379681*^9}, {
+   3.807597777991872*^9, 3.807597896418775*^9}, {3.8075980577277317`*^9,
+   3.8075981061088247`*^9}, {3.807667473629527*^9, 3.807667475821904*^9}, {
+   3.807670993045158*^9, 3.807671069693424*^9}, {3.807671447281663*^9,
+   3.8076714554749203`*^9}, {3.8262656673945007`*^9, 3.826265670013713*^9},
+   3.8262692728260207`*^9}],
+
+Cell[BoxData[
+ StyleBox[
+  RowBox[{
+   RowBox[{"Order", " ", "of", " ", "the", " ",
+    StyleBox[
+     RowBox[{
+      StyleBox[
+       StyleBox["s", "Title",
+        FontSize->18], "Title",
+       FontSize->18], "pherical"}]], " ", "harmonics"}], ";"}], "Title",
+  FontSize->18]], "Input",
+ CellChangeTimes->{{3.8266250308539753`*^9, 3.826625047356234*^9},
+   3.8266251185679073`*^9, {3.8341947054094367`*^9, 3.8341947081437254`*^9}}],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"reptoy", "=",
+   RowBox[{"{", "\[IndentingNewLine]",
+    RowBox[{
+     RowBox[{
+      RowBox[{"Cnm", "[",
+       RowBox[{"7", ",", "0"}], "]"}], "\[Rule]",
+      RowBox[{"eps", "*", "1", "*", "J7"}]}], ",", "\[IndentingNewLine]",
+     RowBox[{
+      RowBox[{"Snm", "[",
+       RowBox[{"5", ",", "4"}], "]"}], "\[Rule]",
+      RowBox[{
+       RowBox[{"-",
+        RowBox[{"eps", "^", "2"}]}], "*", "1", "*", "S54"}]}]}],
+    "\[IndentingNewLine]", "}"}]}], ";"}], "\[IndentingNewLine]",
+ RowBox[{"potlunatoy", "=",
+  RowBox[{
+   RowBox[{"(",
+    RowBox[{"Vlunanonkep", "/.", "reptoy"}], ")"}], "/.",
+   RowBox[{"{",
+    RowBox[{
+     RowBox[{
+      RowBox[{"Cnm", "[",
+       RowBox[{"q_", ",", "w_"}], "]"}], "\[Rule]", "0"}], ",",
+     RowBox[{
+      RowBox[{"Snm", "[",
+       RowBox[{"q_", ",", "w_"}], "]"}], "\[Rule]", "0"}]}],
+    "}"}]}]}]}], "Input",
+ CellChangeTimes->{{3.8078481074867983`*^9, 3.807848201107135*^9}, {
+   3.80784826499226*^9, 3.807848277920745*^9}, {3.818999774649477*^9,
+   3.818999797255125*^9}, {3.8190375704441957`*^9, 3.819037602793828*^9}, {
+   3.819072806334429*^9, 3.819072816403302*^9}, {3.8190749802373133`*^9,
+   3.8190749826359053`*^9}, {3.8261817522805*^9, 3.826181755298831*^9}, {
+   3.826182597649583*^9, 3.826182603777445*^9}, {3.8262570329820557`*^9,
+   3.8262570610375004`*^9}, {3.826257099694892*^9, 3.8262570999188433`*^9}, {
+   3.8262571711261888`*^9, 3.826257171659824*^9}, 3.826265859246219*^9, {
+   3.826269964154208*^9, 3.82626996746425*^9}, {3.8265861357841673`*^9,
+   3.8265861622335052`*^9}, {3.826611696168027*^9, 3.8266117209028907`*^9}, {
+   3.82661681447821*^9, 3.8266168268764114`*^9}}],
+
+Cell[BoxData["\
+(* --- unnamed/unassigned scratch below, exploratory not confirmed --- *)\
+"], "Input"],
+
+Cell[BoxData[
+ RowBox[{"FullSimplify", "[",
+  RowBox[{
+   RowBox[{"(",
+    RowBox[{
+     FractionBox[
+      RowBox[{"2", " ", "u3"}], "r"], "-",
+     FractionBox[
+      RowBox[{"2", " ", "u1", " ", "z"}],
+      SuperscriptBox["r", "2"]]}], ")"}], " ",
+   RowBox[{"(",
+    RowBox[{
+     FractionBox[
+      RowBox[{
+       RowBox[{"(",
+        RowBox[{
+         RowBox[{"-", "1"}], "-", "n"}], ")"}], " ", "z", " ",
+       RowBox[{"LegendreP", "[",
+        RowBox[{"n", ",",
+         FractionBox["z", "r"]}], "]"}]}], "r"], "+",
+     RowBox[{
+      RowBox[{"(",
+       RowBox[{"1", "+", "n"}], ")"}], " ",
+      RowBox[{"LegendreP", "[",
+       RowBox[{
+        RowBox[{"1", "+", "n"}], ",",
+        FractionBox["z", "r"]}], "]"}]}]}], ")"}], " ",
+   SubscriptBox["J", "n"], " ",
+   SubsuperscriptBox["R", "O", "n"]}], "]"}]], "Input",
+ CellChangeTimes->{{3.8344590485713315`*^9, 3.834459052493082*^9}}],
+
+Cell[BoxData[
+ RowBox[{"Binomial", "[",
+  RowBox[{"2", ",", "2"}], "]"}]], "Input",
+ CellChangeTimes->{{3.83446028691323*^9, 3.834460314084269*^9}, {
+  3.834461103642685*^9, 3.8344611304543447`*^9}, {3.834533361688505*^9,
+  3.8345333895938635`*^9}}],
+
+Cell[BoxData[
+ RowBox[{"LegendreP", "[",
+  RowBox[{"2", ",", "x"}], "]"}]], "Input",
+ CellChangeTimes->{{3.834533463107212*^9, 3.8345334709038873`*^9}},
+ NumberMarks->False],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"(",
+    RowBox[{"z", "-", "r"}], ")"}], "^",
+   RowBox[{"(",
+    RowBox[{"n", "-", "k"}], ")"}]}], "*",
+  RowBox[{
+   RowBox[{
+    RowBox[{"(",
+     RowBox[{"z", "+", "r"}], ")"}], "^",
+    RowBox[{"(", "k", ")"}]}], "/",
+   RowBox[{"(",
+    RowBox[{
+     RowBox[{"r", "^",
+      RowBox[{"(",
+       RowBox[{"n", "-", "k"}], ")"}]}], "*",
+     RowBox[{"r", "^", "k"}]}], ")"}]}]}]], "Input",
+ CellChangeTimes->{{3.834533565699877*^9, 3.8345336010737925`*^9}}],
+
+Cell[BoxData[
+ RowBox[{"LegendreP", "[",
+  RowBox[{"2", ",",
+   RowBox[{"z", "/", "r"}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.8345338314833717`*^9, 3.8345338355365157`*^9}}],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(",
+   RowBox[{"z", "-", "r"}], ")"}], "*",
+  RowBox[{
+   RowBox[{"(",
+    RowBox[{"z", "-", "r"}], ")"}], "^",
+   RowBox[{"(",
+    RowBox[{"n", "-", "k", "-", "1"}], ")"}]}]}]], "Input",
+ CellChangeTimes->{{3.8345339828285017`*^9, 3.8345339894845476`*^9}}],
+
+Cell[BoxData[
+ RowBox[{"FullSimplify", "[",
+  RowBox[{"(",
+   RowBox[{
+    RowBox[{
+     RowBox[{"(",
+      RowBox[{"z", "-", "r"}], ")"}], "/",
+     RowBox[{"(",
+      RowBox[{"z", "+", "r"}], ")"}]}], "+", "4", "+",
+    RowBox[{
+     RowBox[{"(",
+      RowBox[{"z", "+", "r"}], ")"}], "/",
+     RowBox[{"(",
+      RowBox[{"z", "-", "r"}], ")"}]}]}], ")"}], "]"}]], "Input",
+ CellChangeTimes->{{3.8345343572085395`*^9, 3.8345344054570584`*^9}}],
+
+Cell[BoxData[
+ RowBox[{"D", "[",
+  RowBox[{
+   RowBox[{"LegendreP", "[",
+    RowBox[{"n", ",",
+     RowBox[{
+      RowBox[{"2", "*",
+       RowBox[{
+        RowBox[{"(",
+         RowBox[{
+          RowBox[{"u1", "*", "u3"}], "+",
+          RowBox[{"u2", "*", "u4"}]}], ")"}], "/",
+        RowBox[{"u1", "^", "2"}]}]}], "+",
+      RowBox[{"u2", "^", "2"}], "+",
+      RowBox[{"u3", "^", "2"}], "+",
+      RowBox[{"u4", "^", "2"}]}]}], "]"}], ",", "u1"}], "]"}]], "Input",
+ CellChangeTimes->{{3.8345351170537453`*^9, 3.834535144865927*^9}, {
+  3.834535175192604*^9, 3.834535208084939*^9}, {3.8345352805369263`*^9,
+  3.834535307095358*^9}}],
+
+Cell[BoxData[
+ RowBox[{"D", "[",
+  RowBox[{
+   RowBox[{"1", "/",
+    RowBox[{
+     RowBox[{"(",
+      RowBox[{
+       RowBox[{"u1", "^", "2"}], "+",
+       RowBox[{"u2", "^", "2"}], "+",
+       RowBox[{"u3", "^", "2"}], "+",
+       RowBox[{"u4", "^", "2"}]}], ")"}], "^",
+     RowBox[{"(",
+      RowBox[{"n", "+", "1"}], ")"}]}]}], ",", "u1"}], "]"}]], "Input",
+ CellChangeTimes->{{3.83453521927206*^9, 3.8345352314748077`*^9}}],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"-", "1"}], "+",
+  RowBox[{"PowerExpand", "[",
+   RowBox[{"Expand", "[",
+    RowBox[{
+     RowBox[{"(",
+      RowBox[{
+       RowBox[{"(",
+        RowBox[{"r", "-",
+         RowBox[{"u1", "^", "2"}]}], ")"}], "+",
+       RowBox[{"(",
+        RowBox[{"z", "/",
+         RowBox[{"u1", "^", "2"}]}], ")"}]}], ")"}], "^", "2"}], "]"}],
+   "]"}]}]], "Input",
+ CellChangeTimes->{{3.834536393809969*^9, 3.834536465770484*^9}, {
+  3.83453649667323*^9, 3.8345365521720104`*^9}}],
+
+Cell[BoxData[
+ RowBox[{"For", "[",
+  RowBox[{
+   RowBox[{"i", "=", "0"}], ",",
+   RowBox[{"i", "<", "38"}], ",",
+   RowBox[{"i", "++"}], ",",
+   RowBox[{"Print", "[",
+    RowBox[{"LegendreP", "[",
+     RowBox[{"i", ",", "0.5"}], "]"}], "]"}]}], "]"}]], "Input",
+ CellChangeTimes->{{3.8353938696960893`*^9, 3.8353939009605575`*^9},
+   3.8353974942787094`*^9, {3.835397531708757*^9, 3.8353975384117255`*^9}, {
+   3.835397575660754*^9, 3.8353975991454906`*^9}, {3.835397797061437*^9,
+   3.835397812060977*^9}, {3.835401174153324*^9, 3.835401180074457*^9}, {
+   3.835843681771593*^9, 3.8358436836465535`*^9}}],
+
+Cell[BoxData[
+ RowBox[{"Factorial", "[", "5", "]"}]], "Input",
+ CellChangeTimes->{{3.8354015751265936`*^9, 3.835401583151413*^9},
+   3.835401620193781*^9}]
+},
+WindowSize->{1536, 773},
+WindowMargins->{{-8, Automatic}, {Automatic, -8}},
+Magnification->1.5,
+FrontEndVersion->"10.0 for Microsoft Windows (64-bit) (July 1, 2014)",
+StyleDefinitions->"Default.nb"
+]
+(* End of Notebook Content *)
