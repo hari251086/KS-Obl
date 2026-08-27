@@ -21,18 +21,24 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: issues #1 and #2's fixes have both been applied.** Issue #1's
-general-n Qᵢ formula matches Sharma's original 1993 paper exactly (zero
-symbolic residual) for n=2,3,4 — the published 2018 paper's own n=3,4
-closed forms turned out to contain errors (traced to their exact
-origin), inherited into the thesis and the working FORTRAN code.
-`1_Oblateness_Expressions.nb`'s `dalfa[m_]` now uses the validated,
-arbitrary-n formula. Issue #2's general-n dτ/dE radial term
-(`3_Oblateness_Expansions.nb`) had a malformed `LegendreP` call and a
-missing `R^i` factor; corrected to match paper Eq. (2)'s dimensionless
-form (sympy-verified). **Neither fix is yet confirmed by evaluating it
-in an actual Mathematica kernel** — both issues remain open pending
-that. See §8 and `ALGORITHM.md` §9.
+**Status: issues #1–#4 are all fixed; #3 and #4 closed, #1 and #2 open
+pending Mathematica confirmation.** Issue #1's general-n Qᵢ formula
+matches Sharma's original 1993 paper exactly (zero symbolic residual)
+for n=2,3,4 — the published 2018 paper's own n=3,4 closed forms turned
+out to contain errors (traced to their exact origin), inherited into
+the thesis and the working FORTRAN code. `1_Oblateness_Expressions.nb`'s
+`dalfa[m_]` now uses the validated, arbitrary-n formula (#1); its formal
+Python-side verification is #3, closed. Issue #2's general-n dτ/dE
+radial term (`3_Oblateness_Expansions.nb`) had a malformed `LegendreP`
+call and a missing `R^i` factor, fixed to match the paper's Eq. (2).
+Issue #4's ground-truth validation then found **the paper's own Eq. (2)
+coefficient is itself wrong too** — `(n+1)` should be `(n-1)`, confirmed
+against Sharma 1993 and the thesis (zero residual) — same class of
+error as #1's Qᵢ finding, now fixed in the same notebook cell, #4
+closed. **The Mathematica-kernel confirmation caveat applies to the
+notebook edits (#1, #2)** — #3 and #4's own deliverables were pure
+Python/sympy verification scripts, so they're closed outright. See §8
+and `ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -155,14 +161,26 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
     PhD thesis (Ch.3, Eq 3.4) and to Sharma 1993's own Eq (4) — the
     thesis and Sharma 1993 should be treated as more authoritative
     than the 2018 journal PDF whenever they disagree.
-- Issue #2 — **fixed.** The general-n dτ/dE radial term
-  (`3_Oblateness_Expansions.nb`) had a malformed `LegendreP` call
+- Issue #2 — **fixed, then amended by #4.** The general-n dτ/dE radial
+  term (`3_Oblateness_Expansions.nb`) had a malformed `LegendreP` call
   (`LegendreP[z/r, {i,2,n}]`, the `Sum`'s iterator pasted into the wrong
   argument slot) and was missing the equatorial-radius factor `R^i`.
   Corrected to `1 + Sum[(i+1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`,
-  matching paper Eq. (2)'s dimensionless form exactly (sympy-verified).
-  Same caveat as #1: not yet evaluated in an actual Mathematica kernel,
+  matching the 2018 paper's own Eq. (2) exactly (sympy-verified) — but
+  see #4, which found that coefficient itself is wrong. Same caveat as
+  #1: notebook edit not yet evaluated in an actual Mathematica kernel,
   so the issue stays open pending that.
+- Issue #4 — **fixed, and found a second paper errata.** Validating the
+  general-n dτ/dE bracket against ground truth (not just re-deriving from
+  the paper's own Eq. (2)) found **the 2018 paper's own Eq. (2)
+  coefficient `(n+1)` is itself wrong** — should be `(n-1)`. Confirmed via
+  sympy (zero residual): Sharma 1993's Eq(2)→Eq(8) chain and the thesis's
+  Eq(2.56) (P=0, w*=0 case) both reduce to coefficient `(n-1)`, using the
+  independently-verified Euler identity `(u,∂Vₙ/∂u) = -2(n+1)Vₙ`. Same
+  class of error as #1's Qᵢ finding, this time in dτ/dE. Notebook 3's
+  cell corrected to `(i-1)`; full derivation in new
+  `analysis/dtau_general_n_investigation.py`. Pure Python/sympy, no
+  Mathematica dependency — closed outright, like #3.
 - **No closed-form (integrated) general-n solution exists yet** — the
   notebooks currently only reach the derivative-level (dτ/dE, dQᵢ) forms,
   not the paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) solution.
@@ -171,10 +189,16 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   check, relative error ~10⁻⁴–10⁻⁷); nothing equivalent exists here yet for
   general n.
 - Open GitHub issues (all on `HS-dev`): #1–#2 critical fixes (P1, both
-  applied, pending Mathematica-kernel confirmation), #4 remaining core
-  general-n derivation (P1; #3 closed), #5–#7 integration/validation (P2),
-  #8–#11 notebook cleanup (P3), #12–#13 minor polish (P4).
+  applied, pending Mathematica-kernel confirmation; #3–#4 closed), #5–#7
+  integration/validation (P2), #8–#11 notebook cleanup (P3), #12–#13 minor
+  polish (P4).
 
+- **2026-08-27 (issue #4 closed, second paper errata found)** — Ground-
+  truth validation of the general-n dτ/dE bracket found the 2018 paper's
+  own Eq. (2) coefficient `(n+1)` is wrong; should be `(n-1)` (Sharma
+  1993 Eq(2)/(8) and the thesis Eq(2.56) agree exactly, zero residual).
+  Notebook 3's cell (fixed for #2's LegendreP/R^i bugs) corrected again.
+  New `analysis/dtau_general_n_investigation.py`; all checks pass.
 - **2026-08-27 (issue #3 closed)** — Added `Qi(n)`/`verify_Qi_n234()` to
   `analysis/qi_general_n_investigation.py`: assert-based coefficient-by-
   coefficient check that the general-n `Qi(n)` formula (already applied

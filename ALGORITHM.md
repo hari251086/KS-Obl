@@ -11,11 +11,12 @@ repo's goal is a **generalized Jₙ** version of that same theory, for
 arbitrary zonal-harmonic degree n, derived symbolically in Mathematica and
 verified against ground-truth n=2,3,4 results before trusting any higher-n
 output — **not** the paper's own published closed forms, which turned out
-to contain errors themselves for n≥3 (see §9). The Qᵢ(n) and general-n
-radial-term defects originally found by a hand-plus-computer-algebra review
-(issues #1–#3) are fixed and validated (zero symbolic residual at n=3,4,
-clean-constant shape match at n=2); remaining work is the general-n dτ/dE
-term (#4) and the integrated closed form (#5) — see §9.
+to contain errors themselves: the Qᵢ appendix box for n≥3, and (found later,
+via issue #4) the dτ/dE bracket's own Eq. (2) coefficient — see §9. The
+Qᵢ(n) and general-n radial-term defects found by a hand-plus-computer-algebra
+review (issues #1–#4) are all fixed and validated against ground truth (zero
+symbolic residual at n=3,4, clean-constant shape match at n=2); remaining
+work is the integrated closed form (#5) — see §9.
 
 ## 2. Problem Statement
 
@@ -24,7 +25,9 @@ to degree 4 (its Eqs. 1–3), are:
 
 ```
 dw/dE  = −(r/8w²)(∂V/∂t) − (1/2w) d/dE(du/dE · Lᵀ P) = 0        (1)
-dτ/dE  = (μ/8w³)[1 + Σₙ₌₂⁴ (n+1) Jₙ (R/r)ⁿ Pₙ(z/r)]              (2)
+dτ/dE  = (μ/8w³)[1 + Σₙ₌₂⁴ (n+1) Jₙ (R/r)ⁿ Pₙ(z/r)]              (2)  [as printed —
+                                                                        coefficient
+                                                                        is wrong, see §9]
 dαᵢ/dE = Qᵢ sin(E/2);   dβᵢ/dE = Qᵢ cos(E/2)                     (3)
 ```
 
@@ -34,9 +37,12 @@ where `Pₙ` is the degree-n Legendre polynomial, `z/r = sin δ` (declination),
 paper's appendix. **The problem this repo solves** is deriving the general-n
 analogue of Eq. (2)'s bracket and Eq. (3)'s `Qᵢ` — i.e. replacing the fixed
 n=2,3,4 sum with a term valid for any n — while remaining exactly consistent
-with the paper's n=2,3,4 closed forms as a special case. "Correct" means:
-the general-n formula, evaluated at n=2, 3, or 4, reduces algebraically
-(not just numerically) to the paper's own published expression for that n.
+with **ground truth** (Sharma 1993 / the author's thesis) at n=2,3,4, which
+is not always the same as the paper's own published expression for that n —
+see §9 for both confirmed instances (Qᵢ at n=3,4; the dτ/dE coefficient).
+"Correct" means: the general-n formula, evaluated at n=2, 3, or 4, reduces
+algebraically (not just numerically) to the verified ground-truth expression
+for that n.
 
 ## 3. Inputs
 
@@ -78,7 +84,8 @@ The derivation, as currently laid out across the three notebooks:
    P₂(z/r) in that form as the concrete J₂ worked example.
 5. **General-n radial term** (`3_Oblateness_Expansions.nb`, single cell): the
    only existing attempt at generalizing Eq. (2)'s bracket to arbitrary n.
-   **Confirmed malformed and dimensionally incomplete — issue #2.**
+   **Was malformed and dimensionally incomplete (issue #2); also inherited
+   the paper's own wrong `(n+1)` coefficient (issue #4). Both fixed.**
 6. **Verification pass** (`2_Oblateness_Verifications.nb`): a third,
    independently-written Qᵢ construction (generic `ui`/`uj` rather than
    hardcoded u1/u3), intended as a cross-check of step 3. Predates the
@@ -89,10 +96,10 @@ The derivation, as currently laid out across the three notebooks:
 flowchart TD
     A["Potential V(r,z), V(u)\n(1_Oblateness_Expressions.nb)"] --> B["Direct diff. DVu1..DVu4\nVERIFIED CORRECT (plain calculus)"]
     A --> C["Legendre-recursion shortcut\nU2old / dalfa[m_]\nWAS BROKEN — replaced, issue #1"]
-    D["Regular-element ansatz\n(3_Oblateness_Expansions.nb)"] --> E["General-n radial term\nFIXED — issue #2"]
+    D["Regular-element ansatz\n(3_Oblateness_Expansions.nb)"] --> E["General-n radial term\nFIXED — issues #2, #4"]
     F["2_Oblateness_Verifications.nb\nalternate Qi, also unvalidated"]
     B -->|"issue #1/#3 — DONE"| G["General-n Qi(n)\nvalidated n=2,3,4"]
-    E -.->|"issue #4"| H["General-n dτ/dE\n(target)"]
+    E -->|"issue #4 — DONE"| H["General-n dτ/dE(n)\nvalidated n=2,3,4"]
     G -.->|"issue #5"| I["Integrated closed form\nτ(E), Δζi(E)\n(paper Eqs. 8-9 analogue)"]
     H -.-> I
     I -.->|"issue #6"| J["Numerical validation\n(KSANAL vs NUM, general n)"]
@@ -162,10 +169,10 @@ relation check) has been attempted for any n.
 
 ## 9. Known Limitations
 
-**The Qᵢ(n) and general-n radial-term defects are fixed (issues #1–#3).**
-Two confirmed defects, both found by symbolic cross-check against the
-paper (not by inspection alone), have been corrected and validated
-against ground truth:
+**The Qᵢ(n) and general-n radial-term defects are fixed (issues #1–#4).**
+Three confirmed defects, all found by symbolic cross-check against
+ground truth (not by inspection alone), have been corrected and
+validated:
 
 - ~~**`dalfa[m_]`/`U2` (1_Oblateness_Expressions.nb) does not reduce to the
   paper's Qᵢ at n=2 or n=3.**~~ **Fixed (issues #1, #3).** The `u_{i+2}`
@@ -187,13 +194,21 @@ against ground truth:
   closed since its deliverable was the Python-side `Qi(n)` function and
   verification, which needs no kernel.
 - ~~**The general-n radial term (3_Oblateness_Expansions.nb) is malformed
-  and incomplete.**~~ **Fixed (issue #2).** `LegendreP[z/r, {i,2,n}]` had
-  the `Sum`'s own iterator pasted into the wrong argument slot and was
-  missing the `R^i` equatorial-radius factor. Corrected to
-  `1 + Sum[(i+1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`, matching paper
-  Eq. (2)'s dimensionless `1 + Σ(n+1)Jₙ(R/r)ⁿPₙ(z/r)` form exactly (sympy-
-  verified). Not yet evaluated in an actual Mathematica kernel — same
-  caveat as issue #1's fix.
+  and incomplete.**~~ **Fixed (issue #2), then amended (issue #4).**
+  `LegendreP[z/r, {i,2,n}]` had the `Sum`'s own iterator pasted into the
+  wrong argument slot and was missing the `R^i` equatorial-radius factor
+  — fixed in #2 to `1 + Sum[(i+1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`,
+  matching the 2018 paper's own Eq. (2) exactly. Issue #4's independent
+  ground-truth validation then found the paper's own `(n+1)` coefficient
+  is itself wrong: Sharma 1993's Eq(2)→Eq(8) chain and the thesis's
+  Eq(2.56) both reduce, symbolically and exactly (zero residual), to
+  coefficient `(n-1)` instead — the same class of error as the Qᵢ
+  appendix-box errata above, this time in dτ/dE. Cell now reads
+  `1 + Sum[(i-1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`. Full
+  derivation: `analysis/dtau_general_n_investigation.py`. Not yet
+  evaluated in an actual Mathematica kernel — same caveat as issue #1's
+  fix, though #4 (like #3) is closed since its own deliverable was the
+  Python-side verification.
 - **`2_Oblateness_Verifications.nb`'s alternate Qᵢ construction is also
   unvalidated** — checked the same way, it likewise retains an uncancelled
   `(r²−z²)` term. It has not been updated since 2021-07-23, predating the
