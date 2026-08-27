@@ -54,8 +54,10 @@ Symbolic, not numeric/file-based:
   radial distance r via the standard KS transformation
   (r = u1²+u2²+u3²+u4², z = 2(u1u3+u2u4)).
 - The regular-element ansatz uᵢ(E) = αᵢ cos(E/2) + βᵢ sin(E/2), E being the
-  paper's generalized eccentric anomaly (called `g` in
-  `3_Oblateness_Expansions.nb` — see §9).
+  paper's generalized eccentric anomaly — `\[CapitalEpsilon]` in
+  `3_Oblateness_Expansions.nb` (renamed from `g`, issue #12; not plain
+  `E`, which collides with Mathematica's built-in Euler's-number
+  constant).
 
 ## 4. Core Algorithm
 
@@ -151,15 +153,16 @@ published n=2,3,4 expressions as special cases.
 Not applicable in the runtime sense — this is symbolic algebra, not a
 numerical pipeline, and the shared `GitHub\CLAUDE.md` 4-core cap has nothing
 to bound here (Mathematica kernel evaluation is single-threaded for these
-derivations). Worth noting for whoever next opens these notebooks: several
-cells are unnecessarily expensive as written — nested `FullSimplify` calls
-on sub-terms that are simplified again after being summed
-(`1_Oblateness_Expressions.nb`, `uDV[i_]`), the same `FullSimplify[TrigReduce[...]]`
-re-evaluated three times under two variable names
-(`3_Oblateness_Expansions.nb`), and one `TrigExpand` cell whose output grew
-past Mathematica's own front-end size limit (visible directly in the saved
-`.nb` file as `OutputSizeLimit\`Skeleton` markers) where the otherwise
-consistently-used `TrigReduce` would have stayed compact.
+derivations). **Fixed (issues #8, #9, 2026-08-27)**, previously worth
+noting for whoever next opened these notebooks: nested `FullSimplify`
+calls on sub-terms that were simplified again after being summed
+(`1_Oblateness_Expressions.nb`, `uDV[i_]`) now build the raw sum once and
+simplify once; the same `FullSimplify[TrigReduce[...]]` re-evaluated
+three times under two variable names (`3_Oblateness_Expansions.nb`)
+collapsed to a single `U2KS`; and the one `TrigExpand` cell whose output
+grew past Mathematica's own front-end size limit (`OutputSizeLimit\`Skeleton`
+markers in the saved `.nb`) was swapped to the otherwise consistently-used
+`TrigReduce`, which stays compact.
 
 ## 8. Validation & Accuracy
 
@@ -258,9 +261,21 @@ validated:
   the first-choice initial condition produced a genuine near-collision
   trajectory once the Jₙ force was added, fixed with an orthogonal
   `u0·u0*=0` pair.
+- ~~**Notebook cleanup: dedup, naming collisions, a blown-up cell,
+  the unrelated lunar block, `g`→`E`, `PowerExpand` safety**~~
+  **All fixed (issues #8–#13, 2026-08-27).** See §7 (dedup/blowup, #8/#9);
+  §4 step 6 and §5's identifier list (naming, #10; lunar/tesseral split,
+  #11). Notebook 3's independent variable is now `\[CapitalEpsilon]`, not
+  `g` (#12, matching the paper's E without colliding with Mathematica's
+  built-in Euler's-number constant). Every `PowerExpand` call in
+  notebook 1 is now wrapped in `Assuming[zrAssumptions, ...]` (#13)
+  instead of leaving the r>0/-r≤z≤r positivity assumption implicit. All
+  structural/cosmetic — not new mathematical claims — so closed without
+  waiting on Mathematica-kernel confirmation, unlike #1/#2.
 - Full defect writeup, sympy evidence, and the associated performance/
   structure findings are also captured in issues #1–#13 on this repo's
-  tracker (all filed 2026-07-26).
+  tracker (all filed 2026-07-26; only #1, #2, #5 remain open as of
+  2026-08-27).
 
 ## 10. Dependencies
 
