@@ -215,13 +215,26 @@ validated:
   2026-03-28 revision to the other two notebooks, so it may simply be
   stale rather than a second independent confirmation of anything.
 - **No integrated closed form exists** — the derivation currently only
-  reaches derivative-level quantities (dτ/dE, dQᵢ/dE-equivalent), not the
-  paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) via the Λ_p^{kn}
-  transcendental-function machinery, generalized to arbitrary n.
+  reaches derivative-level quantities (dτ/dE(n), Qᵢ(n)), not the paper's
+  Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E). **Scoped (issue #5, not yet
+  attempted)**: the Λ_p^{kn} transcendental function itself is already
+  general in (k,n,p) — no work needed there. The blocker is the separate
+  A_nm/B,C,D,F trig-expansion coefficient system, which the paper only
+  builds out to J₄'s required depth (degree 4); generalizing it means
+  re-deriving that multinomial-in-trig-basis recursion for arbitrary
+  degree, not reusing the paper's per-n-hardcoded values. Unlike issues
+  #1–#4, **no ground truth exists for n≥5** (Sharma never published past
+  J₄) — correctness beyond n=4 can only be checked against direct
+  numerical integration, which is why #6's harness should be built before
+  or alongside #5 rather than after it (see full scoping comment on #5).
 - **No numerical validation of any kind** — the paper validates its J₂–J₄
   solution against direct numerical integration to ~10⁻⁴–10⁻⁷ relative
   accuracy (bilinear relation check, Eq. 10); nothing equivalent exists
-  here for any n, fixed or general.
+  here for any n, fixed or general. **Scoped (issue #6)**: the RK4/NUM
+  harness for the general-n differential system doesn't actually depend
+  on #5's closed form — it can be built directly from the already-general
+  Qᵢ(n)/dτ(n) formulas (#1/#3/#4) and would become the only available
+  ground truth for #5 at n≥5.
 - Full defect writeup, sympy evidence, and the associated performance/
   structure findings are also captured in issues #1–#13 on this repo's
   tracker (all filed 2026-07-26).

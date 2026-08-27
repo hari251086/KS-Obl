@@ -190,9 +190,21 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   general n.
 - Open GitHub issues (all on `HS-dev`): #1–#2 critical fixes (P1, both
   applied, pending Mathematica-kernel confirmation; #3–#4 closed), #5–#7
-  integration/validation (P2), #8–#11 notebook cleanup (P3), #12–#13 minor
-  polish (P4).
+  integration/validation (P2, #5 scoped — see below — not yet attempted),
+  #8–#11 notebook cleanup (P3), #12–#13 minor polish (P4).
 
+- **2026-08-27 (issue #5 scoped, not attempted)** — Unlike #1–#4 (bug-fix/
+  validation against known ground truth), #5's integrated closed form is a
+  materially larger, genuinely open derivation: the Λ_p^{kn} transcendental
+  function is already general in n, but the separate A_nm/B,C,D,F trig-
+  expansion coefficient system is only built out to J₄'s depth in the
+  paper and needs re-deriving for arbitrary n — with **no ground truth
+  available for n≥5** (Sharma never published past J₄). Posted a scoping
+  comment on #5 recommending: build #6's RK4/NUM harness first (it doesn't
+  actually depend on #5 — it can run directly off the already-general
+  Qᵢ(n)/dτ(n) formulas), since it becomes the only way to validate #5's
+  eventual result past n=4. Also commented on #6 to loosen its stated
+  dependency on #5 accordingly. No code changed.
 - **2026-08-27 (issue #4 closed, second paper errata found)** — Ground-
   truth validation of the general-n dτ/dE bracket found the 2018 paper's
   own Eq. (2) coefficient `(n+1)` is wrong; should be `(n-1)` (Sharma
