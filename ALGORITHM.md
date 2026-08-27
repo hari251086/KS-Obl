@@ -9,11 +9,13 @@ gives closed-form Kustaanheimo–Stiefel (KS) regular-element perturbation
 equations for Earth's zonal-harmonic oblateness fixed at J₂, J₃, and J₄. This
 repo's goal is a **generalized Jₙ** version of that same theory, for
 arbitrary zonal-harmonic degree n, derived symbolically in Mathematica and
-verified against the paper's own published, numerically-validated n=2,3,4
-results before trusting any higher-n output. As of this writing, the
-generalization is **not complete and not correct**: two confirmed defects
-(§9) block it, found by a hand-plus-computer-algebra review of the three
-notebooks against the paper's PDF text layer.
+verified against ground-truth n=2,3,4 results before trusting any higher-n
+output — **not** the paper's own published closed forms, which turned out
+to contain errors themselves for n≥3 (see §9). The Qᵢ(n) and general-n
+radial-term defects originally found by a hand-plus-computer-algebra review
+(issues #1–#3) are fixed and validated (zero symbolic residual at n=3,4,
+clean-constant shape match at n=2); remaining work is the general-n dτ/dE
+term (#4) and the integrated closed form (#5) — see §9.
 
 ## 2. Problem Statement
 
@@ -66,7 +68,10 @@ The derivation, as currently laid out across the three notebooks:
    a second, independent attempt at the same Qᵢ quantity, built from the
    standard solid-zonal-harmonic gradient identity (expressing the gradient
    of Rⁿ Jₙ Pₙ(z/r)/rⁿ⁺¹ via Pₙ and Pₙ₊₁) rather than direct differentiation.
-   **This is the piece confirmed broken — see §9, issue tracked as #1.**
+   **This was broken; fixed via issues #1/#3 — see §9.** Replaced by the
+   validated `Qᵢ(n)` = `Λᵢ` = `(1/(2w²))·[(Vₙ/2)·uᵢ + (r/4)·∂Vₙ/∂uᵢ]`
+   formula, derived from the direct-differentiation cells in step 2 rather
+   than the Legendre-recursion shortcut.
 4. **KS↔Cartesian trig expansion** (`3_Oblateness_Expansions.nb`): substitute
    the regular-element ansatz uᵢ = αᵢcos(g/2)+βᵢsin(g/2) into x, y, z, r and
    reduce to compact multiple-angle trig form via `TrigReduce`, then build
@@ -83,11 +88,10 @@ The derivation, as currently laid out across the three notebooks:
 ```mermaid
 flowchart TD
     A["Potential V(r,z), V(u)\n(1_Oblateness_Expressions.nb)"] --> B["Direct diff. DVu1..DVu4\nVERIFIED CORRECT (plain calculus)"]
-    A --> C["Legendre-recursion shortcut\nU2 / dalfa[m_]\nCONFIRMED BROKEN — issue #1"]
-    D["Regular-element ansatz\n(3_Oblateness_Expansions.nb)"] --> E["General-n radial term\nMALFORMED + missing R^n — issue #2"]
+    A --> C["Legendre-recursion shortcut\nU2old / dalfa[m_]\nWAS BROKEN — replaced, issue #1"]
+    D["Regular-element ansatz\n(3_Oblateness_Expansions.nb)"] --> E["General-n radial term\nFIXED — issue #2"]
     F["2_Oblateness_Verifications.nb\nalternate Qi, also unvalidated"]
-    B -.->|"not yet done — issue #3"| G["General-n Qi\n(target)"]
-    C -.->|blocked| G
+    B -->|"issue #1/#3 — DONE"| G["General-n Qi(n)\nvalidated n=2,3,4"]
     E -.->|"issue #4"| H["General-n dτ/dE\n(target)"]
     G -.->|"issue #5"| I["Integrated closed form\nτ(E), Δζi(E)\n(paper Eqs. 8-9 analogue)"]
     H -.-> I
@@ -158,20 +162,30 @@ relation check) has been attempted for any n.
 
 ## 9. Known Limitations
 
-**The generalized-n formulas do not yet work.** Two confirmed defects,
-both found by symbolic cross-check against the paper (not by inspection
-alone):
+**The Qᵢ(n) and general-n radial-term defects are fixed (issues #1–#3).**
+Two confirmed defects, both found by symbolic cross-check against the
+paper (not by inspection alone), have been corrected and validated
+against ground truth:
 
-- **`dalfa[m_]`/`U2` (1_Oblateness_Expressions.nb) does not reduce to the
-  paper's Qᵢ at n=2 or n=3.** The `u_{i+2}` branch is an exact,
-  r/z-independent sign flip (constant ratio −1 at n=2, −3 at n=3); the
-  `uᵢ` branch is structurally wrong (uncancelled `(r²−z²)`, wrong-degree
-  polynomial). This is the formula meant to seed the Jₙ generalization —
-  as-is, the error propagates into every derived term. **Fix path**: rebuild
-  from the `DVu1`..`DVu4` direct-differentiation cells in the same
-  notebook, which are correct by construction (plain calculus, sympy
-  reproduces them exactly), then re-derive Qᵢ from those rather than the
-  Legendre-recursion shortcut.
+- ~~**`dalfa[m_]`/`U2` (1_Oblateness_Expressions.nb) does not reduce to the
+  paper's Qᵢ at n=2 or n=3.**~~ **Fixed (issues #1, #3).** The `u_{i+2}`
+  branch had an exact, r/z-independent sign flip (constant ratio −1 at
+  n=2, −3 at n=3); the `uᵢ` branch was structurally wrong (uncancelled
+  `(r²−z²)`, wrong-degree polynomial). Replaced with the validated
+  `Qᵢ(n) = Λᵢ = (1/(2w²))·[(Vₙ/2)·uᵢ + (r/4)·∂Vₙ/∂uᵢ]` formula, rebuilt
+  from the `DVu1`..`DVu4` direct-differentiation cells rather than the
+  Legendre-recursion shortcut, and applied to notebook 1's `dalfa[m_]`
+  (old construction kept as `U2old`, disconnected, for the record).
+  Formally verified (`analysis/qi_general_n_investigation.py`,
+  `verify_Qi_n234()`, assert-based): **not** against the 2018 paper's own
+  n=3,4 closed forms (which finding 8 in that script proved are
+  themselves wrong — n=3 missing a factor of 3, n=4 a genuine shape
+  error), but against Sharma 1993's original Eq(11)/(12) (zero symbolic
+  residual at n=3,4) and the bulletproof FORTRAN-sourced (`AJ234n.F`)
+  target at n=2 (clean-constant shape match). Not yet evaluated in an
+  actual Mathematica kernel — issue #1 stays open pending that; #3 is
+  closed since its deliverable was the Python-side `Qi(n)` function and
+  verification, which needs no kernel.
 - ~~**The general-n radial term (3_Oblateness_Expansions.nb) is malformed
   and incomplete.**~~ **Fixed (issue #2).** `LegendreP[z/r, {i,2,n}]` had
   the `Sum`'s own iterator pasted into the wrong argument slot and was

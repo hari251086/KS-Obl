@@ -170,10 +170,21 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   J₂–J₄ solution against direct numerical integration (bilinear-relation
   check, relative error ~10⁻⁴–10⁻⁷); nothing equivalent exists here yet for
   general n.
-- Open GitHub issues (all on `HS-dev`): #1–#2 critical fixes (P1), #3–#4
-  core general-n derivation (P1), #5–#7 integration/validation (P2), #8–#11
-  notebook cleanup (P3), #12–#13 minor polish (P4).
+- Open GitHub issues (all on `HS-dev`): #1–#2 critical fixes (P1, both
+  applied, pending Mathematica-kernel confirmation), #4 remaining core
+  general-n derivation (P1; #3 closed), #5–#7 integration/validation (P2),
+  #8–#11 notebook cleanup (P3), #12–#13 minor polish (P4).
 
+- **2026-08-27 (issue #3 closed)** — Added `Qi(n)`/`verify_Qi_n234()` to
+  `analysis/qi_general_n_investigation.py`: assert-based coefficient-by-
+  coefficient check that the general-n `Qi(n)` formula (already applied
+  to notebook 1 for issue #1) reduces exactly to ground truth at
+  n=2,3,4 — Sharma 1993 Eq(11)/(12) for n=3,4 (zero residual), the
+  bulletproof FORTRAN-sourced target for n=2 (clean-constant match).
+  Validated against ground truth, not the 2018 paper's own published
+  n=3,4 closed forms, which are themselves wrong (see issue #1's
+  findings). All three checks pass; pure Python/sympy, no Mathematica
+  dependency, so closed outright rather than left pending like #1/#2.
 - **2026-08-27 (fix applied)** — Fixed issue #2: corrected
   `3_Oblateness_Expansions.nb`'s malformed `LegendreP[z/r, {i,2,n}]` call
   (iterator pasted into the wrong argument slot) and added the missing
