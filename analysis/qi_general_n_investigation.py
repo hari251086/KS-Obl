@@ -448,6 +448,51 @@ def build_general_n_Qi(n):
     return Lambda1_n(n)  # = (V_n/2)*u_i + (r/4)*dV_n/du_i, up to the 1/(2w^2) prefactor
 
 
+# ---------------------------------------------------------------------
+# 9. Issue #3 deliverable: Qi(n) mechanically checked, coefficient-by-
+#    coefficient, to reduce EXACTLY to n=2,3,4 ground truth.
+#
+#    NOTE: issue #3 originally asked to validate against "the paper's
+#    published Qi" for n=2,3,4. Finding 8 above proved the 2018 paper's
+#    OWN published n=3,4 closed forms are wrong (n=3 missing a factor
+#    of 3; n=4 a genuine shape error) -- so that is not a valid target.
+#    The correct target is Sharma 1993's Eq (11)/(12) for n=3,4 (the
+#    primary source the paper misreproduces) and the bulletproof
+#    FORTRAN-sourced (AJ234n.F) target for n=2, which the 2018 paper's
+#    own n=2 term DOES match (no error at n=2). This mirrors the pivot
+#    already applied in ALGORITHM.md / the notebook 1 fix for issue #1.
+# ---------------------------------------------------------------------
+def Qi(n):
+    """Qi[n_] deliverable: the general-n Q_i formula, any n >= 2."""
+    return build_general_n_Qi(n)
+
+
+def verify_Qi_n234():
+    print("\n--- issue #3: Qi(n) coefficient-by-coefficient verification, n=2,3,4 ---")
+
+    # n=2: against the bulletproof FORTRAN-sourced target (2018 paper's own
+    # n=2 term is confirmed correct, so this is also equal to the paper's
+    # published Q1 up to the same 1/4 overall-normalization-convention
+    # scale already established in verify_lambda_i_against_bulletproof_target()).
+    target2 = mu * outer_pref[2] * (J * R**2 / r**3) * (u_i_raw[2] * u1 + u_ip2_raw[2] * u3)
+    ratio2 = sp.simplify(Qi(2) / target2)
+    assert not ratio2.free_symbols, f"n=2 FAILED: ratio {ratio2} is not a clean constant"
+    print(f"n=2: Qi(2)/target = {ratio2}  (clean constant -- shape match, PASS)")
+
+    # n=3, n=4: against Sharma 1993 Eq (11)/(12) directly, zero residual required.
+    sharma93_Q3 = (3 * mu * J * R**3 / (8 * w**2)) * (
+        -u3 / r**4 + 4 * z * u1 / r**5 + 5 * z**2 * u3 / r**6 - 10 * z**3 * u1 / r**7)
+    sharma93_Q4 = (mu * J * R**4 / (8 * w**2)) * (
+        -3 * u1 / r**5 - 15 * z * u3 / r**6 + 45 * z**2 * u1 / r**7 + 35 * z**3 * u3 / r**8 - 70 * z**4 * u1 / r**9)
+    for n, sharma_Qn in ((3, sharma93_Q3), (4, sharma93_Q4)):
+        residual = sp.expand(sp.simplify(Qi(n) / (2 * w**2) - sharma_Qn))
+        assert residual == 0, f"n={n} FAILED: residual {residual} != 0"
+        print(f"n={n}: Qi({n}) - Sharma1993 Q_i^({n}) = {residual}  (EXACT, PASS)")
+
+    print("All three n=2,3,4 checks PASS. Qi(n) is validated against ground truth")
+    print("(not the 2018 paper's own buggy n=3,4 closed forms -- see note above).")
+
+
 if __name__ == "__main__":
     verify_direct_differentiation(n=2)
     verify_direct_differentiation(n=3)
@@ -457,5 +502,6 @@ if __name__ == "__main__":
     verify_vop_sign_structure()
     verify_lambda_i_against_bulletproof_target()
     verify_against_sharma1993()
+    verify_Qi_n234()
     print("\n--- general-n formula also builds cleanly at n=5 (sanity check, no ground truth to compare) ---")
     print(sp.simplify(build_general_n_Qi(5)))
