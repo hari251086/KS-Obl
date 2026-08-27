@@ -21,13 +21,13 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: issues #1–#4, #6, #7 are all fixed/done; #3, #4, #6, #7 closed,
-#1 and #2 open pending Mathematica confirmation; #5 scoped, not
-attempted.** Issue #1's general-n Qᵢ formula
-matches Sharma's original 1993 paper exactly (zero symbolic residual)
-for n=2,3,4 — the published 2018 paper's own n=3,4 closed forms turned
-out to contain errors (traced to their exact origin), inherited into
-the thesis and the working FORTRAN code. `1_Oblateness_Expressions.nb`'s
+**Status (2026-08-27): only #1, #2 (pending Mathematica confirmation)
+and #5 (deliberately scoped, not solved) remain open — #3–#4 and
+#6–#13 are all closed.** Issue #1's general-n Qᵢ formula matches
+Sharma's original 1993 paper exactly (zero symbolic residual) for
+n=2,3,4 — the published 2018 paper's own n=3,4 closed forms turned out
+to contain errors (traced to their exact origin), inherited into the
+thesis and the working FORTRAN code. `1_Oblateness_Expressions.nb`'s
 `dalfa[m_]` now uses the validated, arbitrary-n formula (#1); its formal
 Python-side verification is #3, closed. Issue #2's general-n dτ/dE
 radial term (`3_Oblateness_Expansions.nb`) had a malformed `LegendreP`
@@ -41,12 +41,16 @@ Qᵢ(n)/dτ(n), confirming ~1e-11 agreement against the raw regularized ODE
 for n=2..6 — including n=5,6, where no published ground truth exists at
 all. Issue #7 then converted `2_Oblateness_Verifications.nb` itself —
 previously a second, independently-buggy Qᵢ attempt — into a matching
-regression harness inside Mathematica. Issue #5 (the integrated closed
-form) is a materially larger, open-ended derivation; scoped but not
-attempted — see its comment.
+regression harness inside Mathematica. Issues #8–#13 (notebook
+cleanup — dedupe, naming collisions, a KS-substitution helper, splitting
+the unrelated lunar/tesseral block into its own file, a `g`→`E` rename,
+and a `PowerExpand`/`Assumptions` audit) are all done too. Issue #5 (the
+integrated closed form) is a materially larger, open-ended derivation;
+scoped but not attempted — see its comment.
 **The Mathematica-kernel confirmation caveat applies to the notebook
-edits (#1, #2)** — #3, #4, #6's deliverables were pure Python/sympy, so
-they're closed outright. See §8 and `ALGORITHM.md` §9.
+edits (#1, #2)** — every other closed issue's deliverable was either
+pure Python/sympy or structural/cosmetic (not a new mathematical claim),
+so they're closed outright. See §8 and `ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -59,13 +63,18 @@ KS-Obl/
 ├── .gitignore                       — credential-safety and build-artifact
 │                                       ignores, plus Mathematica backup files
 ├── 1_Oblateness_Expressions.nb      — potential in Cartesian and KS
-│                                       coordinates; Qᵢ (dα/dβ) derivation
+│                                       coordinates; Qᵢ (dα/dβ) derivation;
+│                                       ksToRZ/zrAssumptions helpers (#10/#13)
 ├── 2_Oblateness_Verifications.nb    — standing regression harness (issue #7):
 │                                       diffs the validated Qᵢ(n) against
 │                                       ground truth at n=2,3,4, expects zero
 ├── 3_Oblateness_Expansions.nb       — KS↔Cartesian trig expansion in the
 │                                       regular-element ansatz; general-n
 │                                       dτ/dE radial term (issues #2, #4)
+├── scratch_lunar_tesseral_harmonics.nb — lunar tesseral gravity potential,
+│                                       split out of notebook 1 (issue #11);
+│                                       a different problem, not part of the
+│                                       active Jₙ oblateness generalization
 └── analysis/
     ├── qi_general_n_investigation.py   — sympy record of the issue #1
     │                                      general-n Qᵢ derivation + issue #3's
@@ -98,15 +107,18 @@ Wolfram Notebook front end.
 ## 5. Running
 
 Evaluate notebook cells top-to-bottom in a single kernel per notebook.
-**Caution:** several identifiers (`X`, `U2`, `Q1n`, `Vn`) are reused with
-different meanings — or the same validated meaning, redefined
-independently per notebook — across and within notebooks (see
-`ALGORITHM.md` §9) — evaluating cells from more than one notebook in the
-same kernel session can silently overwrite a variable with an unrelated
-value. As of the issue #1 fix, `1_Oblateness_Expressions.nb`'s original
-`U2` (the buggy Legendre-recurrence construction) is renamed `U2old`; a
-later, unrelated `U2` (part of the "DTau Terms" variation-of-parameters
-section) still exists further down and is unaffected by the rename.
+**Caution:** identifiers like `Q1n`, `Vn`, `ksToRZ`, `zrAssumptions` carry
+the *same* validated meaning but are independently redefined in each
+notebook (each notebook must stay self-contained — evaluating cells from
+more than one notebook in the same kernel session can silently overwrite
+a variable with an unrelated value). The historical naming collisions
+(`X`, `U2`) from before the issue #10 cleanup are resolved: notebook 1's
+buggy `dalfa[m_]`/`U2` construction is kept, renamed `U2old`, for the
+issue #1 record; its unrelated ansatz-reconstruction `U1..U4` scratch
+block is renamed `Uexp1..Uexp4` (issue #10); notebook 3's reused `X` (KS
+Cartesian x-coordinate vs. the J₂ potential coefficient) is now
+`J2CoeffKS` for the coefficient (issue #10), and its `U2`/`U2`/`U2KS`
+triple collapsed to a single `U2KS` (issue #8).
 `2_Oblateness_Verifications.nb`'s original `dalfa[m_]` is similarly
 renamed `dalfa_old[m_]` as of the issue #7 fix.
 
@@ -202,9 +214,6 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   cell corrected to `(i-1)`; full derivation in new
   `analysis/dtau_general_n_investigation.py`. Pure Python/sympy, no
   Mathematica dependency — closed outright, like #3.
-- **No closed-form (integrated) general-n solution exists yet** — the
-  notebooks currently only reach the derivative-level (dτ/dE, dQᵢ) forms,
-  not the paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) solution.
 - Issue #6 — **fixed, closed.** `analysis/num_harness_general_n.py`
   numerically integrates two exactly-equivalent formulations of the same
   physics (the raw regularized `u''` ODE, independent of Qᵢ(n)/dτ(n); and
@@ -220,11 +229,27 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   notebooks currently only reach the derivative-level (dτ/dE, dQᵢ) forms,
   not the paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) solution. See
   issue #5's scoping comment for what this actually requires.
-- Open GitHub issues (all on `HS-dev`): #1–#2 critical fixes (P1, both
-  applied, pending Mathematica-kernel confirmation; #3–#4 closed), #5–#7
-  integration/validation (P2, #5 scoped — see below — not yet attempted;
-  #6–#7 closed), #8–#11 notebook cleanup (P3), #12–#13 minor polish (P4).
+- Issues #8–#13 — **all fixed, closed.** Notebook cleanup: #8 deduped
+  redundant `FullSimplify`/recomputation in both notebooks; #9 swapped a
+  blown-up `TrigExpand` cell (six `OutputSizeLimit\`Skeleton` markers) for
+  `TrigReduce` and added `Assumptions`; #10 extracted the repeated
+  KS-to-(r,z) substitution into `ksToRZ` and resolved the `X`/`U2` naming
+  collisions; #11 split the unrelated ~400-line lunar/tesseral-harmonics
+  block into its own file, `scratch_lunar_tesseral_harmonics.nb`; #12
+  renamed notebook 3's `g` to `\[CapitalEpsilon]` (not plain `E`, which
+  collides with Mathematica's built-in constant) for consistency with the
+  paper; #13 audited `PowerExpand` calls, wrapping them in
+  `Assuming[zrAssumptions, ...]` rather than leaving the r>0/-r≤z≤r
+  positivity assumption implicit. All structural/cosmetic, not new
+  mathematical claims — closed without waiting on Mathematica-kernel
+  confirmation, unlike #1/#2.
+- Open GitHub issues (all on `HS-dev`): only **#1, #2** (critical fixes,
+  applied, pending Mathematica-kernel confirmation) and **#5** (scoped,
+  not attempted) remain open. #3–#4 and #6–#13 are all closed.
 
+- **2026-08-27 (issues #8–#13 closed)** — Notebook cleanup pass across
+  `1_Oblateness_Expressions.nb` and `3_Oblateness_Expansions.nb`. See
+  bullet above for detail; full rationale in each issue's closing comment.
 - **2026-08-27 (issue #7 closed)** — Converted
   `2_Oblateness_Verifications.nb` from a second, independently-buggy Qᵢ
   construction (stale since 2021-07-23) into a standing regression
