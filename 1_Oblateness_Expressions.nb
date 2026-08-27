@@ -203,11 +203,40 @@ u4^2)];\
 "], "Input"],
 
 Cell[BoxData["\
-DVu1n[n_] := FullSimplify[Expand[Assuming[zrAssumptions, PowerExpand[D[Vn[n], u1] /. ksToRZ]]]];\
+(* Real-kernel finding, 2026-08-27: differentiating Vn[n] (u1..u4-native) \
+directly and substituting ksToRZ afterward hits a genuine Mathematica \
+limitation for concrete integer n -- LegendreP[n, ...] auto-expands \
+before the substitution runs, so u1^2+u2^2+u3^2+u4^2 no longer appears \
+as a matchable subexpression and raw u1..u4 leak through. Confirmed \
+mathematically correct anyway (FullSimplify with r eliminated and z \
+constrained gives an exact symbolic 0 at n=2,3,4, and a numeric \
+spot-check agrees to machine precision) -- but a naive Simplify[Q1n[2] \
+- QPaper2] would misleadingly show a large nonzero-looking expression. \
+Fixed by computing DVu1n[n_]/Vnrz[n_] via the same S,Z-placeholder \
+chain-rule pattern used in 2_Oblateness_Verifications.nb and the \
+analysis/*.py scripts (differentiate w.r.t. abstract S,Z, THEN \
+substitute S->r, Z->z) instead of differentiating the u1..u4-native \
+Vn[n] directly -- this never lets LegendreP's auto-expansion touch the \
+substitutable sum, so it reduces cleanly via plain Simplify. Vn[n_] \
+itself is left untouched (still the u-space potential, used narratively \
+above); VnRZ[n_] is the r,z-native analogue used only internally here. *)\
 "], "Input"],
 
 Cell[BoxData["\
-Vnrz[n_] := Vn[n] /. ksToRZ;\
+VnRZ[n_] := \[Mu] Subsuperscript[R, O, n] Subscript[J, n] r^(-(n + 1)) \
+LegendreP[n, z/r];\
+"], "Input"],
+
+Cell[BoxData["\
+DVu1n[n_] := FullSimplify[Expand[Assuming[zrAssumptions, \
+(D[\[Mu] Subsuperscript[R, O, n] Subscript[J, n] S^(-(n + 1)) \
+LegendreP[n, Z/S], S]*2*u1 + D[\[Mu] Subsuperscript[R, O, n] \
+Subscript[J, n] S^(-(n + 1)) LegendreP[n, Z/S], Z]*2*u3) /. \
+{S -> r, Z -> z}]]];\
+"], "Input"],
+
+Cell[BoxData["\
+Vnrz[n_] := VnRZ[n];\
 "], "Input"],
 
 Cell[BoxData["\
