@@ -100,9 +100,11 @@ flowchart TD
     F["2_Oblateness_Verifications.nb\nalternate Qi, also unvalidated"]
     B -->|"issue #1/#3 — DONE"| G["General-n Qi(n)\nvalidated n=2,3,4"]
     E -->|"issue #4 — DONE"| H["General-n dτ/dE(n)\nvalidated n=2,3,4"]
-    G -.->|"issue #5"| I["Integrated closed form\nτ(E), Δζi(E)\n(paper Eqs. 8-9 analogue)"]
+    G -->|"issue #6 — DONE"| K["RK4/NUM harness\nQi(n)/dtau(n) vs raw ODE\nvalidated n=2..6"]
+    H --> K
+    G -.->|"issue #5 — SCOPED, not attempted"| I["Integrated closed form\nτ(E), Δζi(E)\n(paper Eqs. 8-9 analogue)"]
     H -.-> I
-    I -.->|"issue #6"| J["Numerical validation\n(KSANAL vs NUM, general n)"]
+    K -.->|"would validate #5's result\nat n≥5 once it exists"| I
 ```
 
 ## 5. Key Equations / Physics
@@ -227,14 +229,22 @@ validated:
   J₄) — correctness beyond n=4 can only be checked against direct
   numerical integration, which is why #6's harness should be built before
   or alongside #5 rather than after it (see full scoping comment on #5).
-- **No numerical validation of any kind** — the paper validates its J₂–J₄
-  solution against direct numerical integration to ~10⁻⁴–10⁻⁷ relative
-  accuracy (bilinear relation check, Eq. 10); nothing equivalent exists
-  here for any n, fixed or general. **Scoped (issue #6)**: the RK4/NUM
-  harness for the general-n differential system doesn't actually depend
-  on #5's closed form — it can be built directly from the already-general
-  Qᵢ(n)/dτ(n) formulas (#1/#3/#4) and would become the only available
-  ground truth for #5 at n≥5.
+- ~~**No numerical validation of any kind**~~ **Done at the differential
+  level (issue #6).** `analysis/num_harness_general_n.py` numerically
+  integrates two exactly-equivalent formulations of the same physics —
+  the raw regularized `u_i'' + u_i/4 = ...` ODE (thesis Eq 2.55),
+  independent of Qᵢ(n)/dτ(n); and the Qᵢ(n)/dτ(n) variation-of-parameters
+  system — and confirms they agree to ~1e-11 relative error (scipy RK45,
+  rtol=1e-12) for **n=2,3,4,5,6**, including n=5,6 where no published
+  ground truth exists anywhere. This validates the differential-level
+  formulas directly; it is not the paper's own bilinear-relation/Eq.(10)
+  check on an *integrated* trajectory, which still needs #5's closed form
+  first. Two setup bugs were found and fixed along the way (not in the
+  validated formulas): `w` is not a free parameter — it must satisfy
+  `w² = (μ - r·Vₙ)/(2r + 8|u*|²)`, tying it to the chosen `(u0,u0*)`; and
+  the first-choice initial condition produced a genuine near-collision
+  trajectory once the Jₙ force was added, fixed with an orthogonal
+  `u0·u0*=0` pair.
 - Full defect writeup, sympy evidence, and the associated performance/
   structure findings are also captured in issues #1–#13 on this repo's
   tracker (all filed 2026-07-26).

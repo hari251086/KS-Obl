@@ -21,8 +21,9 @@ This repo does not currently depend on or feed any other repo under
 (which consumes KSROP's propagator) — see §10 — but no code has been shared
 or wired up yet; this repo is Mathematica-only.
 
-**Status: issues #1–#4 are all fixed; #3 and #4 closed, #1 and #2 open
-pending Mathematica confirmation.** Issue #1's general-n Qᵢ formula
+**Status: issues #1–#4 and #6 are all fixed/done; #3, #4, #6 closed, #1
+and #2 open pending Mathematica confirmation; #5 scoped, not attempted.**
+Issue #1's general-n Qᵢ formula
 matches Sharma's original 1993 paper exactly (zero symbolic residual)
 for n=2,3,4 — the published 2018 paper's own n=3,4 closed forms turned
 out to contain errors (traced to their exact origin), inherited into
@@ -35,10 +36,14 @@ Issue #4's ground-truth validation then found **the paper's own Eq. (2)
 coefficient is itself wrong too** — `(n+1)` should be `(n-1)`, confirmed
 against Sharma 1993 and the thesis (zero residual) — same class of
 error as #1's Qᵢ finding, now fixed in the same notebook cell, #4
-closed. **The Mathematica-kernel confirmation caveat applies to the
-notebook edits (#1, #2)** — #3 and #4's own deliverables were pure
-Python/sympy verification scripts, so they're closed outright. See §8
-and `ALGORITHM.md` §9.
+closed. Issue #6 then built a numerical (RK4) validation harness for
+Qᵢ(n)/dτ(n), confirming ~1e-11 agreement against the raw regularized ODE
+for n=2..6 — including n=5,6, where no published ground truth exists at
+all. Issue #5 (the integrated closed form) is a materially larger,
+open-ended derivation; scoped but not attempted — see its comment.
+**The Mathematica-kernel confirmation caveat applies to the notebook
+edits (#1, #2)** — #3, #4, #6's deliverables were pure Python/sympy, so
+they're closed outright. See §8 and `ALGORITHM.md` §9.
 
 ## 2. Project Structure
 
@@ -184,15 +189,29 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 - **No closed-form (integrated) general-n solution exists yet** — the
   notebooks currently only reach the derivative-level (dτ/dE, dQᵢ) forms,
   not the paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) solution.
-- **No numerical validation harness** — the source paper validates its
-  J₂–J₄ solution against direct numerical integration (bilinear-relation
-  check, relative error ~10⁻⁴–10⁻⁷); nothing equivalent exists here yet for
-  general n.
+- Issue #6 — **fixed, closed.** `analysis/num_harness_general_n.py`
+  numerically integrates two exactly-equivalent formulations of the same
+  physics (the raw regularized `u''` ODE, independent of Qᵢ(n)/dτ(n); and
+  the Qᵢ(n)/dτ(n) variation-of-parameters system) and confirms agreement
+  to ~1e-11 relative error for **n=2,3,4,5,6** — including n=5,6, where no
+  published ground truth exists anywhere. Doesn't depend on #5's closed
+  form, per the decoupling recommended in #5's scoping comment. Two setup
+  bugs found and fixed (not in the validated formulas): `w` isn't a free
+  parameter (must satisfy `w²=(μ-r·Vₙ)/(2r+8|u*|²)`); the first-choice
+  initial condition hit a genuine near-collision trajectory once the Jₙ
+  force was added, fixed with an orthogonal `u0·u0*=0` pair.
+- **No closed-form (integrated) general-n solution exists yet** — the
+  notebooks currently only reach the derivative-level (dτ/dE, dQᵢ) forms,
+  not the paper's Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E) solution. See
+  issue #5's scoping comment for what this actually requires.
 - Open GitHub issues (all on `HS-dev`): #1–#2 critical fixes (P1, both
   applied, pending Mathematica-kernel confirmation; #3–#4 closed), #5–#7
-  integration/validation (P2, #5 scoped — see below — not yet attempted),
-  #8–#11 notebook cleanup (P3), #12–#13 minor polish (P4).
+  integration/validation (P2, #5 scoped — see below — not yet attempted;
+  #6 closed), #8–#11 notebook cleanup (P3), #12–#13 minor polish (P4).
 
+- **2026-08-27 (issue #6 closed)** — RK4/NUM harness validating Qᵢ(n)/
+  dτ(n) against the raw regularized ODE, n=2..6, ~1e-11 agreement. See
+  bullet above for detail.
 - **2026-08-27 (issue #5 scoped, not attempted)** — Unlike #1–#4 (bug-fix/
   validation against known ground truth), #5's integrated closed form is a
   materially larger, genuinely open derivation: the Λ_p^{kn} transcendental
