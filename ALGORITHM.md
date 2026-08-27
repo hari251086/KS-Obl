@@ -172,11 +172,14 @@ alone):
   notebook, which are correct by construction (plain calculus, sympy
   reproduces them exactly), then re-derive Qᵢ from those rather than the
   Legendre-recursion shortcut.
-- **The general-n radial term (3_Oblateness_Expansions.nb) is malformed and
-  incomplete.** `LegendreP[z/r, {i,2,n}]` has the `Sum`'s own iterator
-  pasted into the wrong argument slot (should be `LegendreP[i, z/r]`), and
-  the term is missing the `R^i` equatorial-radius factor entirely —
-  dimensionally inconsistent with paper Eq. (2)'s `(R/r)ⁿ`.
+- ~~**The general-n radial term (3_Oblateness_Expansions.nb) is malformed
+  and incomplete.**~~ **Fixed (issue #2).** `LegendreP[z/r, {i,2,n}]` had
+  the `Sum`'s own iterator pasted into the wrong argument slot and was
+  missing the `R^i` equatorial-radius factor. Corrected to
+  `1 + Sum[(i+1)*J[i]*R^i/r^i*LegendreP[i, z/r], {i,2,n}]`, matching paper
+  Eq. (2)'s dimensionless `1 + Σ(n+1)Jₙ(R/r)ⁿPₙ(z/r)` form exactly (sympy-
+  verified). Not yet evaluated in an actual Mathematica kernel — same
+  caveat as issue #1's fix.
 - **`2_Oblateness_Verifications.nb`'s alternate Qᵢ construction is also
   unvalidated** — checked the same way, it likewise retains an uncancelled
   `(r²−z²)` term. It has not been updated since 2021-07-23, predating the
