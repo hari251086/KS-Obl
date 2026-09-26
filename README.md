@@ -348,7 +348,7 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
 - **2026-07-30 (analysis)** — DEFINITIVE resolution of issue #1's
   general-n Qᵢ investigation. Located Sharma's actual 1993 paper (the
   primary source underlying the 2018 paper's Qᵢ) in the author's own
-  archive under `E:\Research`; the derived general-n formula matches it
+  archive under `<research-library>`; the derived general-n formula matches it
   exactly (zero symbolic residual) at both n=3 and n=4. This revealed
   the published 2018 paper's own n=3, n=4 closed forms are themselves
   wrong (missing factor of 3 on J3; genuine shape error on J4),
@@ -369,7 +369,7 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   findings recorded reproducibly in `analysis/qi_general_n_investigation.py`
   and posted to issue #1 (two comments).
 - **2026-07-26** — Repo created. Three existing derivation notebooks
-  (originally developed at `E:\Research\1. R&D\KS_Obl`, dated 2021-07 through
+  (originally developed at `<research-library>\1. R&D\KS_Obl`, dated 2021-07 through
   2026-03) brought under version control for the first time. `README.md` and
   `ALGORITHM.md` added per the cross-repo templates. A full verification
   pass (hand derivation + sympy cross-check against the source paper's PDF
@@ -403,7 +403,7 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   Mechanics*, Springer-Verlag, 1971 — the foundational KS-regularization
   text; Sec 38-42 give the general regularized perturbed-motion equations
   this project's derivation attempts are grounded in.
-- **Author's working FORTRAN implementation** — `E:\Research\1. R&D\
+- **Author's working FORTRAN implementation** — `<research-library>\1. R&D\
   KS_J2J4NEW\Analytical\AJ234n.F` (subroutine `delab`) — the actual J2+
   J3+J4 analytical solution code, used as bulletproof (non-OCR) ground
   truth for the Qᵢ investigation in §8.
@@ -412,7 +412,7 @@ element, generalized from fixed n = 2,3,4 to arbitrary n.
   Astronomy* 56:503-521, 1993 — the actual primary source the 2018
   paper's Qᵢ (and the thesis's, and the FORTRAN code's) ultimately
   derives from, and the definitive ground truth for §8's resolution.
-  Located at `E:\Research\References\0\Publications in Orbit
+  Located at `<research-library>\References\0\Publications in Orbit
   Predictions and Space Debris\8. Short-term J3+J4.pdf`.
 - **`KSROP` (sibling repo under `GitHub\`)** — implements J₂–J₄ oblateness
   in production Fortran today (`src/Legendre.F`, `driver_KS.F`). Once the
