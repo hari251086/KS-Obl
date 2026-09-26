@@ -49,7 +49,7 @@ SUMMARY OF FINDINGS
    Stiefel & Scheifele, "Linear and Regular Celestial Mechanics" (1971),
    Sec 38-41 (pages extracted to ../analysis/stiefel_scheifele_ch10_*.pdf
    -- NOT committed, too large; re-extract from
-   E:/Academic Items/Books/Astrodynamics/Linear-and-Regular Celestial-
+   <academic-library>/Books/Astrodynamics/Linear-and-Regular Celestial-
    Mechanics-Stiefel-Scheifele.pdf via pypdf if needed, pages 128-140
    0-indexed cover Sec 38-42).
 
@@ -86,7 +86,7 @@ SUMMARY OF FINDINGS
 
 6. RESOLVED (2026-07-29, after re-reading the primary source): the "sign
    asymmetry" in finding 4 above is NOT an error in this derivation.
-   Sellamuthu's own PhD thesis (E:/Works/2014 - Karunya JRF/Thesis/
+   Sellamuthu's own PhD thesis (<works-library>/2014 - Karunya JRF/Thesis/
    Viva-voce final - A5/2-INDIVIDUAL/PDF/12. Chapter 3.pdf, Eq 3.4,
    p.53 -- the fuller derivation underlying the condensed 2018 AIAA
    Engineering Note) gives
@@ -109,7 +109,7 @@ SUMMARY OF FINDINGS
 
 7. MAJOR UPDATE (2026-07-29, later same day, after locating the
    author's own working FORTRAN source -- see below): the thesis's
-   Chapter 2 (E:\Works\2014 - Karunya JRF\Thesis\Chapters\
+   Chapter 2 (<works-library>\2014 - Karunya JRF\Thesis\Chapters\
    KS-Regularization_Brief.pdf, Eq 2.59, p.18) gives the *complete*,
    from-scratch derivation of alpha*_i, beta*_i via the explicit L(u)
    matrix and bilinear-relation machinery -- something neither the
@@ -127,7 +127,7 @@ SUMMARY OF FINDINGS
    primary sources (Stiefel & Scheifele 1971, and the author's own
    thesis Ch.2) agree on the same formula. Ground truth for n=2,3,4 was
    also re-obtained directly from the author's actual working FORTRAN
-   (E:\Research\1. R&D\KS_J2J4NEW\Analytical\AJ234n.F, subroutine
+   (<research-library>\1. R&D\KS_J2J4NEW\Analytical\AJ234n.F, subroutine
    `delab`) -- bulletproof, zero OCR/transcription risk, and it exactly
    confirms every coefficient in this file's `u_i_raw`/`u_ip2_raw`
    dicts (see verify_lambda_i_against_bulletproof_target()).
@@ -163,9 +163,9 @@ SUMMARY OF FINDINGS
 8. RESOLVED (2026-07-30): located Sharma's actual 1993 paper --
    "Analytical Short-Term Orbit Predictions with J3 and J4 in Terms of
    KS Elements," Celestial Mechanics and Dynamical Astronomy 56:503-521
-   -- at `E:\Research\References\0\Publications in Orbit Predictions
+   -- at `<research-library>\References\0\Publications in Orbit Predictions
    and Space Debris\8. Short-term J3+J4.pdf` (Sharma's own personal
-   archive folder, found by searching E:\Research per the user's
+   archive folder, found by searching <research-library> per the user's
    pointer). It gives the EXACT SAME general formula as finding 7's
    Eq (2.59) -- its own Eq (3)-(4):
 
@@ -377,7 +377,7 @@ def verify_vop_sign_structure():
 #    Eq (2.59) (full alpha*/beta* derivation via the explicit L(u) matrix
 #    -- see module docstring finding 7), tested against ground truth
 #    re-obtained directly from the author's working FORTRAN source
-#    (E:\Research\1. R&D\KS_J2J4NEW\Analytical\AJ234n.F, subroutine
+#    (<research-library>\1. R&D\KS_J2J4NEW\Analytical\AJ234n.F, subroutine
 #    `delab`) -- bulletproof, no OCR/PDF-transcription risk at all.
 # ---------------------------------------------------------------------
 u_i_raw = {2: 1 - 6*x**2, 3: 4*x - 10*x**3, 4: 70*x**4 + 45*x**2 - 6}
@@ -416,7 +416,7 @@ def verify_lambda_i_against_bulletproof_target():
 # ---------------------------------------------------------------------
 # 8. DEFINITIVE RESOLUTION: Lambda_i vs Sharma 1993's own Q_i^(3), Q_i^(4)
 #    (the actual primary source -- see module docstring finding 8),
-#    located at E:\Research\References\0\Publications in Orbit
+#    located at <research-library>\References\0\Publications in Orbit
 #    Predictions and Space Debris\8. Short-term J3+J4.pdf
 # ---------------------------------------------------------------------
 def verify_against_sharma1993():
