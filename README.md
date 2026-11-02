@@ -2,7 +2,7 @@
 
 Generalized Jₙ oblateness perturbation theory for the KS hybrid orbit propagator
 
-Copyright (c) 2018–2026 Harishkumar Sellamuthu, released under the MIT License
+Copyright (c) 2014–2026 Harishkumar Sellamuthu, released under the MIT License
 
 ## 1. Overview
 
