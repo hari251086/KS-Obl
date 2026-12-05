@@ -24,14 +24,14 @@ Where it stands:
   better than 1e-11 for n = 2 to 6.
 - **Integrated closed form ([#5](https://github.com/hari251086/KS-Obl/issues/5)):
   in progress.** τ(E, n), the analogue of the paper's Eq. (8), is derived
-  for any n in a work-in-progress script. It matches Eq. (8) exactly at
-  n = 2 and 3, but the script's n = 4 check fails and its remaining checks
-  have never run (§8). Δζᵢ(E, n), the analogue of Eq. (9), is not started.
+  for any n and checked: it reproduces Eq. (8) at n = 2, 3, 4, and each Jₙ
+  term differentiates back to the validated dτ/dE term for n = 2 to 6.
+  Δζᵢ(E, n), the analogue of Eq. (9), is not started.
 - **Errata found in the published sources** (full record in
   `ALGORITHM.md` §9): the 2018 paper's n = 3 and n = 4 closed forms for Qᵢ
   are wrong, and the error carried into the thesis (Ch. 3) and the working
-  FORTRAN code; its Eq. (2) coefficient (n+1) should be (n−1); its Eq. (3)
-  for dβᵢ/dE is missing a minus sign.
+  FORTRAN code; its Eq. (2) coefficient (n+1) should be (n−1) (its Eq. (8)
+  already uses (n−1)); its Eq. (3) for dβᵢ/dE is missing a minus sign.
 
 No other repo under `GitHub\` uses this one, and it uses none of them. KSROP
 propagates numerically with the full geopotential; an analytical general-n
@@ -57,8 +57,7 @@ KS-Obl/
     ├── qi_general_n_investigation.py      Qᵢ(n) derivation record and check against Sharma 1993 (#1, #3)
     ├── dtau_general_n_investigation.py    dτ/dE(n) coefficient derivation and check (#4)
     ├── num_harness_general_n.py           RK4 harness: Qᵢ(n), dτ/dE(n) against the raw ODE, n = 2–6 (#6)
-    └── tau_zeta_general_n_investigation.py  integrated τ(E, n) for any n (#5, work in progress;
-                                             currently stops at its n = 4 check, §8)
+    └── tau_zeta_general_n_investigation.py  integrated τ(E, n) for any n (#5; Δζᵢ not yet)
 ```
 
 There is no compiled source and no data directory.
@@ -70,8 +69,7 @@ There is no compiled source and no data directory.
    `py -3 analysis/qi_general_n_investigation.py`. It prints each
    comparison and stops with an assertion error if any of them fails.
 3. Run the other three scripts the same way (§6 lists what each checks and
-   how long it takes). The τ(E, n) script currently stops with an error at
-   its n = 4 check (§8).
+   how long it takes; the τ(E, n) script needs about 17 minutes).
 4. To read the derivations, open the three numbered notebooks in Mathematica
    and evaluate each one top to bottom in its own kernel (§5).
 5. For the method and the full findings, read `ALGORITHM.md`.
@@ -120,14 +118,14 @@ prints its checks to the console and writes no files. See §6.
 
 The four scripts in `analysis/` are the test suite. Each one asserts its own
 checks and exits with an error on the first failure. Results from running all
-four on 2026-12-05 (3 of 4 pass):
+four on 2026-12-05 (all pass):
 
 | Script | What it checks | Result | Time |
 |---|---|---|---|
 | `qi_general_n_investigation.py` | general-n Qᵢ against Sharma 1993 Eqs. (11)–(12) at n = 3, 4 and the FORTRAN code at n = 2; `Qi(n)` built at n = 5 | **pass**: zero residual at n = 3, 4; constant ratio 1/4 (same shape) at n = 2 | 3 s |
 | `dtau_general_n_investigation.py` | the identity (u, ∂Vₙ/∂u) = −2(n+1)Vₙ at n = 2–5; the dτ/dE coefficient (n−1) from Sharma 1993 and from the thesis Eq. (2.56) | **pass**: all zero residual | 2 s |
 | `num_harness_general_n.py` | Qᵢ(n), dτ/dE(n) system against the raw regularized ODE, n = 2–6 | **pass**: max relative error 6.0e-12 (position), 3.1e-12 (time) | 9 s |
-| `tau_zeta_general_n_investigation.py` | Λ integrals; z/r and r identities; A-coefficient arrays against the paper's at depth 2–4; τ(E, n) against Eq. (8) at n = 2, 3, 4; τ differentiated back to dτ/dE(n) at n = 2–6 | **fail**: everything passes up to τ at n = 2, 3 (zero residual); the n = 4 check raises `TypeError`, so the last check never runs (§8) | 53 s |
+| `tau_zeta_general_n_investigation.py` | Λ integrals; z/r and r identities; A-coefficient arrays against the paper's at depth 2–4; τ(E, n) against Eq. (8) at n = 2, 3, 4; each Jₙ term of τ differentiated back to its dτ/dE term at n = 2–6 | **pass**: Eq. (8) zero symbolic residual at n = 2, 3 and 1e-48 at n = 4 (50-digit numeric); differentiate-back residual below 1e-54 at every n, against terms of at least 1e-9 | 17 min |
 
 `2_Oblateness_Verifications.nb` is the same Qᵢ check inside Mathematica: it
 rebuilds `Q1n[n]` and expects a zero residual against ground truth at
@@ -149,25 +147,16 @@ There is no file input or output; everything is symbolic.
 ## 8. Known Issues / Limitations
 
 - **[#5](https://github.com/hari251086/KS-Obl/issues/5) (open, P2): the
-  integrated solution is unfinished.** Δζᵢ(E, n) is not started, so there
-  is no general-n propagation formula yet. τ(E, n) is derived, but its
-  script (`analysis/tau_zeta_general_n_investigation.py`, committed as work
-  in progress on 2026-08-31) does not run to the end. Its n = 4 comparison
-  with Eq. (8) evaluates the difference at one numeric point, but gives
-  values only for e, σ, E, a and R. The A coefficients also depend on ξ and
-  η, so the result is not a number and the conversion raises `TypeError`.
-  The final check, τ differentiated back to dτ/dE(n) at n = 2–6, never
-  runs, and its own variable list leaves out ξ and η too. τ(E, n) is
-  therefore confirmed only at n = 2 and 3.
+  integrated solution is unfinished.** τ(E, n) is done and checked (§6),
+  but Δζᵢ(E, n) is not started, so there is no general-n propagation
+  formula yet.
 - **Nothing published to check against beyond J₄.** Sharma never published
   past J₄, so n ≥ 5 results can be validated only numerically: the RK4
   harness does this for Qᵢ and dτ/dE, and differentiating τ back to dτ/dE
-  is meant to do it for τ. Δζᵢ(E, n) will be in the same position.
+  does it for τ. Δζᵢ(E, n) will be in the same position.
 - **The published sources disagree with each other.** Where the 2018 journal
   paper differs from Sharma 1993 or the thesis, the latter two are right (§1
   and `ALGORITHM.md` §9).
-- **`ALGORITHM.md` still describes #5 as scoped but not attempted.** It
-  predates the τ(E, n) script.
 - **Notebooks are slow to evaluate headless as a whole** (§4); evaluate the
   cells under test.
 - `scratch_lunar_tesseral_harmonics.nb` is unrelated work kept for the
@@ -175,19 +164,26 @@ There is no file input or output; everything is symbolic.
 
 ## 9. Version History
 
+- **2026-12-05**: #5 progress. The τ(E, n) script's checks fixed, and
+  τ(E, n) now confirmed for n = 2 to 6. Its n = 4 comparison with Eq. (8)
+  had given no values to ξ, η, γ and φ, and fed double-precision inputs
+  into a 50-digit evaluation; its differentiate-back check ran out of
+  memory at n = 6 and now checks one Jₙ term at a time, with its threshold
+  tightened from 1e-6 to 1e-30. Matching Eq. (8) and the (n−1) form of
+  dτ/dE together also shows the paper's Eq. (8) already uses (n−1).
+  `ALGORITHM.md` brought up to date.
 - **2026-12-05**: README restructured to the standard template. Known issues
-  and version history separated, the τ(E, n) script documented, and the
-  KSROP relationship corrected (§10). All four scripts re-run (§6): three
-  pass; the τ(E, n) script fails at its n = 4 check (§8).
+  and version history separated, the τ(E, n) script documented, the KSROP
+  relationship corrected (§10), and all four scripts re-run (§6).
 - **2026-11-02**: Copyright line added.
 - **2026-09-26**: Local machine paths removed from docs and comments.
 - **2026-08-31**: #5 progress. New
   `analysis/tau_zeta_general_n_investigation.py` derives τ(E, n) for any n.
   It implements the paper's Λ integrals and shows that the paper's whole
   A/B/C/D/F coefficient system is one recursive operator applied repeatedly.
-  It reproduces the paper's A arrays exactly and Eq. (8) exactly at n = 2, 3;
-  committed as work in progress, with the n = 4 and n = 2–6 checks not
-  working (§8). Δζᵢ(E, n) not started.
+  It reproduces the paper's A arrays and Eq. (8) at n = 2, 3 exactly.
+  Committed as work in progress; its n = 4 and n = 2–6 checks did not run
+  until fixed on 2026-12-05. Δζᵢ(E, n) not started.
 - **2026-08-27**: Issues #1 and #2 confirmed in the Mathematica 10.0 kernel,
   run headless. This exposed and fixed a substitution gap in
   `DVu1n[n_]`/`Vnrz[n_]`: for integer n, `LegendreP` expanded before

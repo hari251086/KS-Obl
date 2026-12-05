@@ -17,8 +17,9 @@ Qᵢ(n) and general-n radial-term defects found by a hand-plus-computer-algebra
 review (issues #1–#4) are all fixed and validated against ground truth (zero
 symbolic residual at n=3,4, clean-constant shape match at n=2) — and, as of
 2026-08-27, confirmed against the actual Mathematica kernel installed on
-this machine, not just sympy cross-checks (see §9). Remaining work is the
-integrated closed form (#5) — see §9.
+this machine, not just sympy cross-checks (see §9). The integrated closed
+form (#5) is half done: τ(E, n) is derived and confirmed for n = 2–6, and
+Δζᵢ(E, n) is not started — see §9.
 
 ## 2. Problem Statement
 
@@ -111,9 +112,9 @@ flowchart TD
     E -->|"issue #4 — DONE"| H["General-n dτ/dE(n)\nvalidated n=2,3,4"]
     G -->|"issue #6 — DONE"| K["RK4/NUM harness\nQi(n)/dtau(n) vs raw ODE\nvalidated n=2..6"]
     H --> K
-    G -.->|"issue #5 — SCOPED, not attempted"| I["Integrated closed form\nτ(E), Δζi(E)\n(paper Eqs. 8-9 analogue)"]
-    H -.-> I
-    K -.->|"would validate #5's result\nat n≥5 once it exists"| I
+    H -->|"issue #5 — τ DONE\n(differentiates back to dτ/dE)"| T["Integrated τ(E,n)\n(paper Eq. 8 analogue)\nvalidated n=2..6"]
+    G -.->|"issue #5 — NOT STARTED"| I["Integrated Δζi(E,n)\n(paper Eq. 9 analogue)"]
+    K -.->|"only possible check\nat n≥5"| I
 ```
 
 ## 5. Key Equations / Physics
@@ -244,19 +245,35 @@ validated:
   for the record) that re-derives the validated `Q1n[n]` independently and
   diffs it against ground truth at n=2,3,4 — zero residual, sympy-verified
   fresh outside the notebook too.
-- **No integrated closed form exists** — the derivation currently only
-  reaches derivative-level quantities (dτ/dE(n), Qᵢ(n)), not the paper's
-  Eq. (8)/(9)-style integrated τ(E)/Δζᵢ(E). **Scoped (issue #5, not yet
-  attempted)**: the Λ_p^{kn} transcendental function itself is already
-  general in (k,n,p) — no work needed there. The blocker is the separate
-  A_nm/B,C,D,F trig-expansion coefficient system, which the paper only
-  builds out to J₄'s required depth (degree 4); generalizing it means
-  re-deriving that multinomial-in-trig-basis recursion for arbitrary
-  degree, not reusing the paper's per-n-hardcoded values. Unlike issues
-  #1–#4, **no ground truth exists for n≥5** (Sharma never published past
-  J₄) — correctness beyond n=4 can only be checked against direct
-  numerical integration, which is why #6's harness should be built before
-  or alongside #5 rather than after it (see full scoping comment on #5).
+- **Integrated closed form: τ(E, n) done, Δζᵢ(E, n) not started (issue
+  #5, open).** `analysis/tau_zeta_general_n_investigation.py` (2026-08-31;
+  checks fixed 2026-12-05) builds τ(E, n), the Eq. (8) analogue, for any n:
+  - The Λ_p^{kn} transcendental function is general in (k, n, p): it is
+    implemented from the paper's appendix recursion, with direct
+    integration where that recursion has gaps.
+  - From the paper's Eqs. (4)–(5), z/r = A1(E)/Φ(E) and r = aΦ(E), where
+    A1 = A00 + A01 cos E + A02 sin E. So (z/r)^d = A_d(E)/Φ^d, with A_d the
+    d-th power of A1 reduced to the basis {cos^m E} ∪ {sin E cos^m E}. The
+    paper's whole A_nm/B,C,D,F system is this one operator (`raise_depth`)
+    applied repeatedly; it reproduces the paper's printed A arrays at
+    depth 2–4 exactly.
+  - Checks: τ(E, n) matches the paper's Eq. (8) at n = 2, 3 (zero symbolic
+    residual) and n = 4 (about 1e-48, 50-digit numeric), and each Jₙ term
+    differentiates back to the validated dτ/dE term for n = 2–6 (residual
+    below 1e-54, against terms of at least 1e-9). Because τ matches both
+    Eq. (8) and the corrected (n−1) dτ/dE, the paper's Eq. (8) already
+    uses (n−1); the (n+1) error is confined to its printed Eq. (2).
+  - Until 2026-12-05 the n = 4 and n = 2–6 checks did not work: ξ, η, γ
+    and φ were left without values, double-precision inputs capped a
+    50-digit evaluation at about 1e-14, and differentiating the cumulative
+    n = 2–6 sum ran out of memory in `lambdify`. The differentiate-back
+    check now runs one Jₙ term at a time, with its threshold tightened
+    from 1e-6 to 1e-30.
+  - Remaining: Δζᵢ(E, n), the Eq. (9) analogue, which combines the same
+    operator (applied once more with the q-triple) with Qᵢ(n). As for τ,
+    there is no published ground truth for n ≥ 5 (Sharma never published
+    past J₄), so beyond n = 4 it can only be checked numerically (#6's
+    harness, or differentiating back to the validated Qᵢ(n)).
 - ~~**No numerical validation of any kind**~~ **Done at the differential
   level (issue #6).** `analysis/num_harness_general_n.py` numerically
   integrates two exactly-equivalent formulations of the same physics —
@@ -298,7 +315,7 @@ validated:
   run surfaced and fixed.
 - Full defect writeup, sympy evidence, and the associated performance/
   structure findings are also captured in issues #1–#13 on this repo's
-  tracker (all filed 2026-07-26; only #5 remains open as of 2026-08-27).
+  tracker (all filed 2026-07-26; only #5 remains open as of 2026-12-05).
 
 ## 10. Dependencies
 
