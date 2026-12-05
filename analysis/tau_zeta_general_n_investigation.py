@@ -373,20 +373,21 @@ def tau_general_n(nmax):
     """Cumulative tau(E) for a zonal field truncated at degree nmax --
     matches dtau_general_n_investigation.py's dtau_dE(nmax) convention
     (sum of individual Jn contributions, n=2..nmax), so the two are
-    directly comparable via differentiation (Stage 6)."""
+    directly comparable via differentiation (Stage 6 checks it one Jn term
+    at a time)."""
     return (mu / (8 * w**3)) * E + sum(tau_term(n) for n in range(2, nmax + 1))
 
 
-def dtau_dE_reference(nmax):
-    """Re-implementation of the sibling script's validated dtau_dE(nmax)
-    (analysis/dtau_general_n_investigation.py) -- kept self-contained
-    here rather than cross-imported, per this repo's convention of each
-    analysis/*.py script being independently runnable."""
-    k = sp.symbols('k', integer=True)
+def dtau_dE_term_reference(n):
+    """Single-Jn term of the sibling script's validated dtau/dE
+    (analysis/dtau_general_n_investigation.py):
+        (mu/8w^3) (n-1) Jn (R/r)^n Pn(z/r)
+    The full dtau/dE is (mu/8w^3) plus the sum of these over n. Kept
+    self-contained here rather than cross-imported, per this repo's
+    convention of each analysis/*.py script being independently runnable."""
     zsym = sp.Symbol('z')
     r_sym = sp.Symbol('r')
-    bracket = 1 + sp.Sum((k - 1) * J_sym * R_sym**k / r_sym**k * sp.legendre(k, zsym / r_sym), (k, 2, nmax))
-    return (mu / (8 * w**3)) * bracket.doit()
+    return (mu / (8 * w**3)) * (n - 1) * J_sym * R_sym**n / r_sym**n * sp.legendre(n, zsym / r_sym)
 
 
 def _zero_check(expr):
@@ -450,38 +451,67 @@ def verify_tau_vs_paper_eq8():
     # confirmation of the general construction; this is a strong
     # corroborating check at the one case too large for that to be
     # practical, not a weaker standard applied everywhere.
-    diff4 = mine_J4_bracket - paper_J4
-    free = (e, sigma, E, a_sym, R_sym)
+    # Every free symbol must get a value: the A arrays carry xi, eta and the
+    # Lambda recursion carries gamma, phi (= -e cos(sigma), -e sin(sigma)).
+    # An earlier version bound only (e, sigma, E, a, R), so the "number"
+    # was still symbolic and complex() raised TypeError.
+    diff4 = (mine_J4_bracket - paper_J4).subs({gam: -e * sp.cos(sigma), phi_: -e * sp.sin(sigma)})
+    free = (e, sigma, E, a_sym, R_sym, xi, eta)
     f4 = sp.lambdify(free, diff4, modules=['mpmath'])
     import mpmath
     mpmath.mp.dps = 50
-    resid4 = abs(complex(f4(0.37, 0.85, 2.1, 3.0, 0.4)))
+    # xi = sin(I) sin(w), eta = sin(I) cos(w): (I, w) = (0.6, 0.9) and (1.1, 2.9)
+    pts4 = [(0.37, 0.85, 2.1, 3.0, 0.4, 0.44229, 0.35095),
+            (0.62, 2.4, -0.9, 1.7, 0.9, 0.21322, -0.86532)]
+    # Inputs must be mpf, not Python floats: with float inputs, products such
+    # as e**2 are formed in double precision before mpmath is involved, which
+    # caps the residual at ~1e-14 whatever mp.dps says.
+    resid4 = max(abs(complex(f4(*map(mpmath.mpf, pt)))) for pt in pts4)
     status4 = "PASS (numeric, 50 digits)" if resid4 < 1e-40 else f"FAIL (resid={resid4})"
     print(f"  n=4: residual = {resid4:.3e}  {status4}")
     assert resid4 < 1e-40
 
 
-def verify_tau_differentiates_back(nmax_list=(2, 3, 4, 5, 6)):
+def verify_tau_differentiates_back(n_list=(2, 3, 4, 5, 6)):
     """Numeric via lambdify -- see verify_lambda_derivative's docstring
     for why (plain .evalf() on these expressions is 15-20+ seconds per
-    sample point at the sizes this reaches; lambdify+mpmath is ~1s)."""
-    print("\n--- Stage 6: d/dE[tau_general_n(nmax)] == dtau_dE_reference(nmax) (numeric) ---")
-    sample_vals = (0.25, 0.3, 1.1, 2.0, 1.0, 0.2, 1.0, 0.01)  # e,sigma,E,a,mu,R,w,J
-    free = (e, sigma, E, a_sym, mu, R_sym, w, J_sym)
+    sample point at the sizes this reaches; lambdify+mpmath is ~1s).
+
+    Checked one Jn term at a time: tau_general_n(nmax) is (mu/8w^3)*E (whose
+    derivative is the constant term of dtau/dE) plus the sum of tau_term(n),
+    so per-degree agreement for every n <= nmax is the cumulative check. An
+    earlier version differentiated the whole cumulative sum, and lambdify
+    ran out of memory compiling it at nmax = 6."""
+    print("\n--- Stage 6: d/dE[tau_term(n)] == Jn term of dtau/dE (numeric, 50 digits) ---")
+    # e, sigma, E, a, mu, R, w, J, xi, eta -- xi and eta are needed because
+    # A1 (and so z) depends on them; (I, w) = (0.6, 0.9) and (1.1, 2.9)
+    sample_pts = [(0.25, 0.3, 1.1, 2.0, 1.0, 0.2, 1.0, 0.01, 0.44229, 0.35095),
+                  (0.6, 2.2, -0.7, 1.4, 1.0, 0.3, 0.8, 0.02, 0.21322, -0.86532)]
+    free = (e, sigma, E, a_sym, mu, R_sym, w, J_sym, xi, eta)
+    import mpmath
+    mpmath.mp.dps = 50
     zsym = sp.Symbol('z')
     r_sym = sp.Symbol('r')
-    for nmax in nmax_list:
-        dtau_mine = sp.diff(tau_general_n(nmax), E)
-        ref = dtau_dE_reference(nmax)
-        # dtau_dE_reference is a function of r,z (not E) -- substitute
-        # r=a*Phi, z=r*(A1/Phi)=a*A1 to make it a function of E too.
-        ref_of_E = ref.subs({r_sym: a_sym * Phi, zsym: a_sym * A1}, simultaneous=True)
-        resid_expr = (dtau_mine - ref_of_E).subs({gam: -e * sp.cos(sigma), phi_: -e * sp.sin(sigma)})
-        f = sp.lambdify(free, resid_expr, modules=['mpmath'])
-        max_resid = abs(complex(f(*sample_vals)))
-        status = "PASS" if max_resid < 1e-6 else f"FAIL (max|resid|={max_resid})"
-        print(f"  nmax={nmax}: {status}")
-        assert max_resid < 1e-6, f"nmax={nmax} differentiate-back check failed"
+    to_geo = {gam: -e * sp.cos(sigma), phi_: -e * sp.sin(sigma)}
+    for n in n_list:
+        dtau_mine = sp.diff(tau_term(n), E)
+        # the reference is a function of r, z (not E): substitute
+        # r = a*Phi, z = r*(A1/Phi) = a*A1 to make it a function of E too
+        ref_of_E = dtau_dE_term_reference(n).subs({r_sym: a_sym * Phi, zsym: a_sym * A1},
+                                                  simultaneous=True).subs(to_geo)
+        resid_expr = (dtau_mine - ref_of_E).subs(to_geo)
+        f = sp.lambdify(free, resid_expr, modules=['mpmath'], cse=True)
+        g = sp.lambdify(free, ref_of_E, modules=['mpmath'])
+        pts = [tuple(map(mpmath.mpf, pt)) for pt in sample_pts]
+        max_resid = max(abs(complex(f(*pt))) for pt in pts)
+        term_size = min(abs(complex(g(*pt))) for pt in pts)
+        # 50-digit arithmetic: an exact identity leaves ~1e-45 or less, far
+        # below the term itself (printed for scale), so 1e-30 still catches a
+        # small error in the Jn term, which the earlier 1e-6 threshold could
+        # miss when J*(R/a)^n is small
+        status = "PASS" if max_resid < 1e-30 else "FAIL"
+        print(f"  n={n}: max|resid| = {max_resid:.3e}  (|Jn term| >= {term_size:.3e})  {status}")
+        assert max_resid < 1e-30, f"n={n} differentiate-back check failed"
 
 
 if __name__ == "__main__":
@@ -508,6 +538,7 @@ if __name__ == "__main__":
     clear_cache()
     verify_tau_differentiates_back()
     print("\ntau(E,n) [Stage 4/5/6] complete and verified against the paper's")
-    print("own Eq.(8) at n=2,3,4 (zero symbolic residual) and against the")
+    print("own Eq.(8) at n=2,3 (zero symbolic residual) and n=4 (numeric,")
+    print("50 digits), and against the")
     print("independently-validated dtau_dE(n) at n=2..6 (differentiate-back,")
     print("numeric).")
