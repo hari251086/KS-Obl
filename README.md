@@ -10,9 +10,9 @@ KS-Obl extends the analytical oblateness theory behind Sellamuthu & Sharma's
 Kustaanheimo–Stiefel (KS) hybrid orbit propagator, which the published paper
 gives only for J₂, J₃ and J₄, to a zonal harmonic Jₙ of any degree n. It is a
 derivation repo, not a propagator. Mathematica notebooks derive the
-perturbing potential, the KS regular-element perturbation terms Qᵢ and the
-time-element rate dτ/dE. Python scripts (sympy, scipy) check each result
-against independent ground truth.
+perturbing potential, the KS regular-element perturbation terms Qᵢ, the
+time-element rate dτ/dE and their integrated forms. Python scripts (sympy,
+scipy) check each result against independent ground truth.
 
 Where it stands:
 
@@ -23,15 +23,25 @@ Where it stands:
   harness confirms both against the raw regularized equations of motion to
   better than 1e-11 for n = 2 to 6.
 - **Integrated closed form ([#5](https://github.com/hari251086/KS-Obl/issues/5)):
-  in progress.** τ(E, n), the analogue of the paper's Eq. (8), is derived
-  for any n and checked: it reproduces Eq. (8) at n = 2, 3, 4, and each Jₙ
-  term differentiates back to the validated dτ/dE term for n = 2 to 6.
-  Δζᵢ(E, n), the analogue of Eq. (9), is not started.
+  done.** `4_Oblateness_Integration.nb` derives τ(E, n) and Δζᵢ(E, n), the
+  general forms of the paper's Eqs. (8)–(9) (thesis Eqs. 3.9–3.10), along
+  the thesis's Chapter 3 route. Every step is checked there with exact
+  symbolic identities: each Λ recursion step for symbolic p and m, and
+  d/dE of the results equal to their integrands for n = 2 to 8. At n = 2, 3,
+  4 it reproduces the thesis's, the paper's and the FORTRAN code's terms
+  once their errata are corrected; J₅ and beyond are new.
+  `analysis/tau_zeta_general_n_investigation.py` cross-checks it
+  independently in sympy.
 - **Errata found in the published sources** (full record in
   `ALGORITHM.md` §9): the 2018 paper's n = 3 and n = 4 closed forms for Qᵢ
   are wrong, and the error carried into the thesis (Ch. 3) and the working
   FORTRAN code; its Eq. (2) coefficient (n+1) should be (n−1) (its Eq. (8)
-  already uses (n−1)); its Eq. (3) for dβᵢ/dE is missing a minus sign.
+  already uses (n−1)); its Eq. (3) for dβᵢ/dE is missing a minus sign. Its
+  Eqs. (7) and (9) (thesis 3.7, 3.10) are twice the true value, Eq. (9) has
+  four further coefficient errors at J₂–J₄, its Λₚ⁰⁰ recursion has
+  √(1−e²) where (1−e²) belongs, Λ₁ needs a branch term at apocentre, and
+  A30 is misprinted. The FORTRAN code is right at J₂ and J₃; at J₄ it
+  carries the wrong Qᵢ.
 
 No other repo under `GitHub\` uses this one, and it uses none of them. KSROP
 propagates numerically with the full geopotential; an analytical general-n
@@ -51,13 +61,15 @@ KS-Obl/
 ├── 2_Oblateness_Verifications.nb          regression harness: Q1n[n] against ground truth, n = 2, 3, 4
 ├── 3_Oblateness_Expansions.nb             KS↔Cartesian trig expansion of the regular-element ansatz;
 │                                          general-n dτ/dE radial term
+├── 4_Oblateness_Integration.nb            integrated τ(E, n), Δζᵢ(E, n) for any n, with exact checks and
+│                                          the comparison with the thesis, paper and FORTRAN (#5)
 ├── scratch_lunar_tesseral_harmonics.nb    lunar tesseral potential, split out of notebook 1 (#11);
 │                                          a separate problem, not part of the Jₙ work
 └── analysis/
     ├── qi_general_n_investigation.py      Qᵢ(n) derivation record and check against Sharma 1993 (#1, #3)
     ├── dtau_general_n_investigation.py    dτ/dE(n) coefficient derivation and check (#4)
     ├── num_harness_general_n.py           RK4 harness: Qᵢ(n), dτ/dE(n) against the raw ODE, n = 2–6 (#6)
-    └── tau_zeta_general_n_investigation.py  integrated τ(E, n) for any n (#5; Δζᵢ not yet)
+    └── tau_zeta_general_n_investigation.py  sympy cross-check of τ(E, n), Δζᵢ(E, n) (#5)
 ```
 
 There is no compiled source and no data directory.
@@ -69,9 +81,10 @@ There is no compiled source and no data directory.
    `py -3 analysis/qi_general_n_investigation.py`. It prints each
    comparison and stops with an assertion error if any of them fails.
 3. Run the other three scripts the same way (§6 lists what each checks and
-   how long it takes; the τ(E, n) script needs about 17 minutes).
-4. To read the derivations, open the three numbered notebooks in Mathematica
-   and evaluate each one top to bottom in its own kernel (§5).
+   how long it takes; the τ/Δζ script needs about 33 minutes).
+4. To read the derivations, open the four numbered notebooks in Mathematica
+   and evaluate each one top to bottom in its own kernel (§5). Notebook 4 is
+   saved with its outputs and re-evaluates in a few seconds.
 5. For the method and the full findings, read `ALGORITHM.md`.
 
 ## 4. Building / Setup
@@ -81,8 +94,9 @@ There is nothing to build.
 - **Python**: verified on 2026-12-05 with Python 3.13.6, sympy 1.14.0 and
   scipy 1.18.0. Only `num_harness_general_n.py` needs scipy.
 - **Mathematica**: the notebooks were last saved from Mathematica 10.0 and
-  13.2, and were verified with the 10.0 kernel. The free Wolfram Engine with
-  a notebook front end also opens them.
+  13.2, and were verified with the 10.0 kernel. Notebook 4 was written and
+  evaluated with the 10.0 kernel run headless (2026-12-05). The free Wolfram
+  Engine with a notebook front end also opens them.
 - **Headless evaluation** (no front end): `NotebookEvaluate` needs a running
   front end and fails with `FrontEndObject::notavail`. Instead, load the
   notebook with `Get["file.nb"]` (a `.nb` file is valid Wolfram Language, so
@@ -111,21 +125,29 @@ found; their names make that explicit:
 | `dalfa_old[m_]` | 2 | the notebook's original, incorrect Qᵢ attempt (#7) |
 | `J2CoeffKS` | 3 | the J₂ potential coefficient, formerly a reused `X` (#10) |
 
+Notebook 4 keeps each code cell to a single expression, so it evaluates the
+same way in the front end and headless (`ToExpression` of each cell's
+boxes); its code cells are stored as plain text, like notebook 2's.
+
 **Scripts.** Each script in `analysis/` runs standalone from the repo root,
 prints its checks to the console and writes no files. See §6.
+`tau_zeta_general_n_investigation.py` takes an optional argument, `tau`,
+`zeta` or `all` (the default), to run its τ checks, its Δζ checks or both.
 
 ## 6. Testing
 
-The four scripts in `analysis/` are the test suite. Each one asserts its own
-checks and exits with an error on the first failure. Results from running all
-four on 2026-12-05 (all pass):
+The four scripts in `analysis/` and the checks in notebook 4 are the test
+suite. Each script asserts its own checks and exits with an error on the
+first failure; each check in notebook 4 prints 0, {0} or True when it
+passes. Results from running all of them on 2026-12-05 (all pass):
 
 | Script | What it checks | Result | Time |
 |---|---|---|---|
 | `qi_general_n_investigation.py` | general-n Qᵢ against Sharma 1993 Eqs. (11)–(12) at n = 3, 4 and the FORTRAN code at n = 2; `Qi(n)` built at n = 5 | **pass**: zero residual at n = 3, 4; constant ratio 1/4 (same shape) at n = 2 | 3 s |
 | `dtau_general_n_investigation.py` | the identity (u, ∂Vₙ/∂u) = −2(n+1)Vₙ at n = 2–5; the dτ/dE coefficient (n−1) from Sharma 1993 and from the thesis Eq. (2.56) | **pass**: all zero residual | 2 s |
 | `num_harness_general_n.py` | Qᵢ(n), dτ/dE(n) system against the raw regularized ODE, n = 2–6 | **pass**: max relative error 6.0e-12 (position), 3.1e-12 (time) | 9 s |
-| `tau_zeta_general_n_investigation.py` | Λ integrals; z/r and r identities; A-coefficient arrays against the paper's at depth 2–4; τ(E, n) against Eq. (8) at n = 2, 3, 4; each Jₙ term of τ differentiated back to its dτ/dE term at n = 2–6 | **pass**: Eq. (8) zero symbolic residual at n = 2, 3 and 1e-48 at n = 4 (50-digit numeric); differentiate-back residual below 1e-54 at every n, against terms of at least 1e-9 | 17 min |
+| `tau_zeta_general_n_investigation.py` | Λ integrals; z/r and r identities; A arrays against the paper's at depth 2–4; τ(E, n) against Eq. (8) at n = 2, 3, 4; each Jₙ term of τ differentiated back to its dτ/dE term, and over finite steps (one across apocentre) against quadrature, n = 2–6; the q-arrays against the appendix's B, C, D, F; the integrand against Eq. (7) and Δζᵢ(E, n) against Eq. (9) and `AJ234n.F` at n = 2, 3, 4; Δαᵢ, Δβᵢ over finite steps against quadrature of Qᵢ(n) sin(E/2), −Qᵢ(n) cos(E/2), with Qᵢ differentiated from the potential, n = 2–6 | **pass**: Eq. (8) zero residual at n = 2, 3 and 1e-48 at n = 4; τ differentiate-back below 1e-54, finite steps below 2e-46; arrays exact; Eq. (7) = 2× and Eq. (9) as in notebook 4; Δζ finite steps below 6e-44 (all at 50 digits) | 33 min |
+| `4_Oblateness_Integration.nb` (headless, Mathematica 10.0 kernel) | Qᵢ and τ′ from the potential split into the (r, z) form, n = 2–10; thesis 3.4 and 3.7 against them; substitutions 3.5 and 3.8; the coefficient-array rule against direct reduction (d = 1–8) and the printed A, B, C, D, F arrays; each Λ recursion step for symbolic p and m; d/dE of τ(E, n), Δζᵢ(E, n) against their integrands, n = 2–8; Λ coverage; comparison tables against thesis 3.9, 3.10 and `AJ234n.F` | **pass**: every identity exact; printed 3.7 = 2× derived; printed arrays agree except A30; the printed Λₚ⁰⁰ (√(1−e²)) fails its step check, the corrected one passes; all 172 Λ needed up to n = 8 (p ≤ 17) are reached | 3 s |
 
 `2_Oblateness_Verifications.nb` is the same Qᵢ check inside Mathematica: it
 rebuilds `Q1n[n]` and expects a zero residual against ground truth at
@@ -141,19 +163,20 @@ There is no file input or output; everything is symbolic.
   eccentric-anomaly-like independent variable E.
 - **Outputs**: closed-form expressions with the structure of the paper's
   Eqs. (2), (3), (6) and (7) (perturbing potential, Qᵢ, dτ/dE) and, for #5,
-  Eq. (8) (τ(E)), generalized from n = 2, 3, 4 to any n. The scripts print
-  residuals and pass/fail lines to the console.
+  Eqs. (8) and (9) (τ(E), Δζᵢ(E)), generalized from n = 2, 3, 4 to any n.
+  The scripts print residuals and pass/fail lines to the console.
 
 ## 8. Known Issues / Limitations
 
-- **[#5](https://github.com/hari251086/KS-Obl/issues/5) (open, P2): the
-  integrated solution is unfinished.** τ(E, n) is done and checked (§6),
-  but Δζᵢ(E, n) is not started, so there is no general-n propagation
-  formula yet.
-- **Nothing published to check against beyond J₄.** Sharma never published
-  past J₄, so n ≥ 5 results can be validated only numerically: the RK4
-  harness does this for Qᵢ and dτ/dE, and differentiating τ back to dτ/dE
-  does it for τ. Δζᵢ(E, n) will be in the same position.
+- **No published closed form beyond J₄ to compare with.** For n ≥ 5 the
+  results rest on notebook 4's exact identities (which hold for any n),
+  the sympy cross-check, and the RK4 harness for Qᵢ and dτ/dE.
+- **The Λ recursion, as published, divides by e and by φ.** Both are
+  removable singularities ((e² − γ²)/φ is φ), but the formulas cannot be
+  evaluated as written at e = 0 or φ = 0, and lose precision near them. Not
+  quantified here.
+- **The multi-step check of the paper's Eq. (10)** (bilinear relation along
+  a propagated trajectory) has not been run for any n.
 - **The published sources disagree with each other.** Where the 2018 journal
   paper differs from Sharma 1993 or the thesis, the latter two are right (§1
   and `ALGORITHM.md` §9).
@@ -164,6 +187,19 @@ There is no file input or output; everything is symbolic.
 
 ## 9. Version History
 
+- **2026-12-05**: #5 done. New `4_Oblateness_Integration.nb` derives
+  τ(E, n) and Δζᵢ(E, n) for any n along the thesis's Chapter 3 route (the
+  2018 paper, the thesis and `AJ234n.F` as the baseline), with exact
+  checks, and compares n = 2, 3, 4 with all three. New errata: thesis 3.7
+  and 3.10 (paper Eqs. 7, 9) are twice the true value (the ½ of thesis 3.8
+  dropped); 3.10 also has C⁽ⁱ⁾ for C⁽ᵏ⁾ at J₂, +q⁽ᵏ⁾ for −q⁽ᵏ⁾ at J₃, and
+  +70F, −30C for −70F, −15C at J₄; the printed Λₚ⁰⁰ recursion has
+  √(1−e²) for (1−e²); A30 is misprinted; Λ₁ (and with it τ(E, n) as of
+  this morning) jumped by π at every apocentre, now fixed with a branch
+  term. `AJ234n.F` (2018-01-09 version) matches the derivation at J₂ and
+  J₃, carries the wrong J₄ Qᵢ, swaps q₁ and q₂ in its J₃ term t7, and never
+  sets AL10(10), AL20(10). The sympy script gained the Δζᵢ(E, n)
+  cross-check (`zeta_term(n)`) and a finite-step check of τ.
 - **2026-12-05**: #5 progress. The τ(E, n) script's checks fixed, and
   τ(E, n) now confirmed for n = 2 to 6. Its n = 4 comparison with Eq. (8)
   had given no values to ξ, η, γ and φ, and fed double-precision inputs
@@ -250,10 +286,14 @@ inherit anything KSROP adopts.
   #1, #3 and #4.
 - Sellamuthu, H., "Regularized Astrodynamics using Kustaanheimo-Stiefel
   Space," PhD thesis, Karunya Institute of Technology and Sciences.
-  Chapter 2 (Eq. 2.59) has the full Qᵢ derivation and Chapter 3 the
-  fuller form of the 2018 paper; both outrank the paper where they differ.
+  Chapter 2 (Eqs. 2.56, 2.59) has the full Qᵢ and τ′ derivation and
+  Chapter 3 (Eqs. 3.1–3.10) the fuller form of the 2018 paper that
+  notebook 4 follows; both outrank the paper where they differ.
 - The author's FORTRAN implementation `AJ234n.F` (subroutine `delab`), the
-  working J₂+J₃+J₄ analytical solution, used as ground truth at n = 2.
+  working J₂+J₃+J₄ analytical solution behind the paper's KSANAL results.
+  The 2018-01-09 version is the one compared in notebook 4; an earlier copy
+  (2017-08-19) lacks its `ANG` correction, without which its Λ₁ has the
+  wrong sign. Not in this repo.
 - Stiefel, E. L., and Scheifele, G., *Linear and Regular Celestial
   Mechanics*, Springer-Verlag, 1971. Sections 38–42 give the general
   regularized perturbed equations.

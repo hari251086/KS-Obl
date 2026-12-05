@@ -18,8 +18,11 @@ review (issues #1–#4) are all fixed and validated against ground truth (zero
 symbolic residual at n=3,4, clean-constant shape match at n=2) — and, as of
 2026-08-27, confirmed against the actual Mathematica kernel installed on
 this machine, not just sympy cross-checks (see §9). The integrated closed
-form (#5) is half done: τ(E, n) is derived and confirmed for n = 2–6, and
-Δζᵢ(E, n) is not started — see §9.
+form (#5) is done: τ(E, n) and Δζᵢ(E, n), the general-n Eqs. (8) and (9),
+are derived in `4_Oblateness_Integration.nb` along the thesis's Chapter 3
+route, verified there with exact symbolic identities, and cross-checked in
+Python. Doing so found more errata in the paper's (and thesis's) Eqs. (7)/(9)
+and its Λ functions — see §9.
 
 ## 2. Problem Statement
 
@@ -112,9 +115,8 @@ flowchart TD
     E -->|"issue #4 — DONE"| H["General-n dτ/dE(n)\nvalidated n=2,3,4"]
     G -->|"issue #6 — DONE"| K["RK4/NUM harness\nQi(n)/dtau(n) vs raw ODE\nvalidated n=2..6"]
     H --> K
-    H -->|"issue #5 — τ DONE\n(differentiates back to dτ/dE)"| T["Integrated τ(E,n)\n(paper Eq. 8 analogue)\nvalidated n=2..6"]
-    G -.->|"issue #5 — NOT STARTED"| I["Integrated Δζi(E,n)\n(paper Eq. 9 analogue)"]
-    K -.->|"only possible check\nat n≥5"| I
+    H -->|"issue #5 — DONE\n(differentiates back to dτ/dE)"| T["Integrated τ(E,n)\n(paper Eq. 8 analogue)\nvalidated n=2..6"]
+    G -->|"issue #5 — DONE\n(4_Oblateness_Integration.nb)"| I["Integrated Δζi(E,n)\n(paper Eq. 9 analogue)\nexact checks, any n"]
 ```
 
 ## 5. Key Equations / Physics
@@ -142,14 +144,27 @@ flowchart TD
   match the paper's polynomial at all, even up to a sign or scale factor.
   Numeric spot-check (r=2, z=0.3, u1=1.1, u3=0.7, R=μ=J=w=1): notebook gives
   0.003494 at n=2 vs. the paper's 0.039578; 0.021543 at n=3 vs. 0.0000127.
+- **General-n integrated forms** (issue #5, `4_Oblateness_Integration.nb`),
+  for one Jₙ term, with x = z/r, PI(x) = −nPₙ(x) − xPₙ′(x), PK(x) = Pₙ′(x)
+  and 𝔅ₚ(X) = Σₘ Xₘ Λₚ^{m0} + Σₘ Yₘ Λₚ^{m1} for an array X = {X, Y}:
+  ```
+  Qᵢ      = μJₙRⁿ/(4w²r^(n+1)) · [ PI(x) uᵢ + PK(x) u_k ],      k = i+2 (u5=u1, u6=u2)
+  Δζᵢ(E)  = μJₙRⁿ/(8w²a^(n+1)) · Σ_d [ PI_d 𝔅_(n+1+d)(q⁽ⁱ⁾A1^d) + PK_d 𝔅_(n+1+d)(q⁽ᵏ⁾A1^d) ]
+  τ(E)    = μ/(8w³) · [ E + (n−1) Jₙ (R/a)ⁿ Σ_d P_(n,d) 𝔅_(n+d)(A1^d) ]
+  ```
+  PI_d, PK_d, P_(n,d) are the coefficients of x^d. Δαᵢ = [Δζᵢ] from E₀ to E₁
+  with the sin(E/2) q-triples (βᵢ, −βᵢ, αᵢ); Δβᵢ = −[Δζᵢ] with the cos(E/2)
+  triples (αᵢ, αᵢ, βᵢ). At n = 2, 3, 4 these are thesis 3.9–3.10 with the
+  errata of §9 corrected.
 
 ## 6. Outputs
 
-Symbolic closed-form expressions only — no numeric or file output exists.
-The intended output, once the derivation is complete, is a general-n
-analogue of the paper's Eqs. (6)–(9): a Qᵢ(n), a dτ/dE(n), and eventually
-integrated τ(E,n) / Δζᵢ(E,n) forms, each reducing exactly to the paper's
-published n=2,3,4 expressions as special cases.
+Symbolic closed-form expressions only — no file output exists. The output
+is a general-n analogue of the paper's Eqs. (6)–(9): Qᵢ(n), dτ/dE(n), and
+the integrated τ(E, n) and Δζᵢ(E, n) (`tauJ[n]`, `zetaJ[n]` in
+`4_Oblateness_Integration.nb`; `tau_term(n)`, `zeta_term(n)` in
+`analysis/tau_zeta_general_n_investigation.py`). They reduce to the paper's
+n = 2, 3, 4 expressions once the paper's errata (§9) are corrected.
 
 ## 7. Complexity & Performance
 
@@ -181,10 +196,11 @@ future change to the formula can't silently regress without a check
 somewhere flagging it. `analysis/num_harness_general_n.py` (issue #6, done)
 adds actual numerical integration on top of the symbolic checks — comparing
 the raw regularized ODE against the Qᵢ(n)/dτ(n) system directly (~1e-11
-agreement, n=2..6). This is not the same thing as the paper's own
-validation method (Eq. 10's bilinear-relation check on an *integrated*
-trajectory) — that still needs issue #5's closed form first, and remains
-untested for any n.
+agreement, n=2..6). Issue #5's closed forms are checked exactly in
+`4_Oblateness_Integration.nb` and cross-checked in Python against direct
+quadrature of Qᵢ(n) sin(E/2) and −Qᵢ(n) cos(E/2) (§9). The paper's own
+Eq. (10) bilinear-relation check on a multi-step trajectory has not been run
+for any n.
 
 ## 9. Known Limitations
 
@@ -245,35 +261,51 @@ validated:
   for the record) that re-derives the validated `Q1n[n]` independently and
   diffs it against ground truth at n=2,3,4 — zero residual, sympy-verified
   fresh outside the notebook too.
-- **Integrated closed form: τ(E, n) done, Δζᵢ(E, n) not started (issue
-  #5, open).** `analysis/tau_zeta_general_n_investigation.py` (2026-08-31;
-  checks fixed 2026-12-05) builds τ(E, n), the Eq. (8) analogue, for any n:
-  - The Λ_p^{kn} transcendental function is general in (k, n, p): it is
-    implemented from the paper's appendix recursion, with direct
-    integration where that recursion has gaps.
-  - From the paper's Eqs. (4)–(5), z/r = A1(E)/Φ(E) and r = aΦ(E), where
-    A1 = A00 + A01 cos E + A02 sin E. So (z/r)^d = A_d(E)/Φ^d, with A_d the
-    d-th power of A1 reduced to the basis {cos^m E} ∪ {sin E cos^m E}. The
-    paper's whole A_nm/B,C,D,F system is this one operator (`raise_depth`)
-    applied repeatedly; it reproduces the paper's printed A arrays at
-    depth 2–4 exactly.
-  - Checks: τ(E, n) matches the paper's Eq. (8) at n = 2, 3 (zero symbolic
-    residual) and n = 4 (about 1e-48, 50-digit numeric), and each Jₙ term
-    differentiates back to the validated dτ/dE term for n = 2–6 (residual
-    below 1e-54, against terms of at least 1e-9). Because τ matches both
-    Eq. (8) and the corrected (n−1) dτ/dE, the paper's Eq. (8) already
-    uses (n−1); the (n+1) error is confined to its printed Eq. (2).
-  - Until 2026-12-05 the n = 4 and n = 2–6 checks did not work: ξ, η, γ
-    and φ were left without values, double-precision inputs capped a
-    50-digit evaluation at about 1e-14, and differentiating the cumulative
-    n = 2–6 sum ran out of memory in `lambdify`. The differentiate-back
-    check now runs one Jₙ term at a time, with its threshold tightened
-    from 1e-6 to 1e-30.
-  - Remaining: Δζᵢ(E, n), the Eq. (9) analogue, which combines the same
-    operator (applied once more with the q-triple) with Qᵢ(n). As for τ,
-    there is no published ground truth for n ≥ 5 (Sharma never published
-    past J₄), so beyond n = 4 it can only be checked numerically (#6's
-    harness, or differentiating back to the validated Qᵢ(n)).
+- **Integrated closed form: done (issue #5, 2026-12-05).**
+  `4_Oblateness_Integration.nb` derives τ(E, n) and Δζᵢ(E, n), the general
+  forms of the paper's Eqs. (8)–(9) (thesis 3.9–3.10), with the 2018
+  paper, the thesis (Ch. 3) and `AJ234n.F` as the baseline:
+  - Route (thesis Ch. 3): Qᵢ and τ′ from the potential (thesis 2.56, 2.59,
+    3.1, 3.4); Qᵢ = cI·uᵢ + cK·u_k with cI, cK ∝ PI(x) = −nPₙ − xPₙ′ and
+    PK(x) = Pₙ′, x = z/r; r = aΦ and z/r = A1/Φ (3.5); uᵢ sin(E/2),
+    uᵢ cos(E/2) as ½(q₀ + q₁ cos E + q₂ sin E) (3.8); each degree d becomes
+    a numerator q·A1^d (or A1^d for τ) over Φ^(n+1+d) (Φ^(n+d)), reduced
+    to the basis {cos^m E} ∪ {sin E cos^m E} and integrated with Λ (§5).
+  - The paper's A, B, C, D, F tables are one rule: multiplying an array by
+    t₀ + t₁ cos E + t₂ sin E gives X′ₘ = t₀Xₘ + t₁Xₘ₋₁ + t₂(Yₘ − Yₘ₋₂),
+    Y′ₘ = t₀Yₘ + t₁Yₘ₋₁ + t₂Xₘ, with (A00, A01, A02) or the q-triple. It
+    generates every higher array (G = q·A1⁵, H = q·A1⁶, ...).
+  - Exact checks in the notebook: each Λ recursion step holds for symbolic
+    p and m (so every Λ it produces is right, by induction); d/dE of τ and
+    Δζᵢ equals the integrands identically for n = 2–8; every Λ needed up to
+    n = 8 (p ≤ 17) is reached by the recursion. The sympy script
+    (`zeta_term(n)`, Stages 7–10) agrees, and its finite steps match
+    quadrature of Qᵢ(n) sin(E/2), −Qᵢ(n) cos(E/2) differentiated from the
+    potential to below 6e-44 (50 digits), n = 2–6.
+  - Errata found against the derivation (each shown in the notebook):
+    thesis 3.7 and 3.10 (paper Eqs. 7, 9) are twice the true value, since
+    the ½ of thesis 3.8 was dropped; 3.10 also has C⁽ⁱ⁾ for C⁽ᵏ⁾ at J₂,
+    +q⁽ᵏ⁾ for −q⁽ᵏ⁾ at J₃, and +70F, −30C for −70F, −15C at J₄, all of
+    which disagree with its own 3.7; the printed Λₚ⁰⁰ recursion has
+    (p−1)√(1−e²) where (p−1)(1−e²) belongs (it fails its step check);
+    A30 is printed as A00A21 + A02A24 instead of A00A20 + A02A24; and
+    tan⁻¹(… tan((E−σ)/2)) in Λ₁ drops by π at every apocentre, so a step
+    across one was wrong (by 45–89% in the sympy checks) until a branch
+    term π·⌊(E−σ+π)/2π⌋ was added. That fix also applies to τ(E, n).
+    Thesis 3.9 (paper Eq. 8) is right and uses (n−1).
+  - `AJ234n.F` (2018-01-09 version): equal to the derivation at J₂ and
+    J₃, including the ½ that 3.7 dropped; at J₄ it implements the printed
+    J₄ Qᵢ of thesis 3.4 (issue #1), so its B, D, F terms are half and its F
+    term has the wrong sign. Its J₃ term t7 pairs q₁ with Λ⁰¹ and q₂ with
+    Λ¹⁰ (swapped), and AL10(10), AL20(10) (Λ₉¹⁰, Λ₉²⁰, used in t8) are
+    never set. An earlier copy (2017-08-19) lacks the `ANG` correction, so
+    its Λ₁ has the wrong sign.
+  - Not done: the paper's multi-step Eq. (10) check, and the precision of
+    the Λ recursion (which divides by e and, removably, by φ) for
+    near-circular orbits.
+  - History: τ(E, n) was built in the sympy script on 2026-08-31; its
+    n = 4 and n = 2–6 checks first ran on 2026-12-05 (unbound ξ, η, γ, φ,
+    double-precision inputs and a `lambdify` memory error fixed).
 - ~~**No numerical validation of any kind**~~ **Done at the differential
   level (issue #6).** `analysis/num_harness_general_n.py` numerically
   integrates two exactly-equivalent formulations of the same physics —
@@ -315,7 +347,7 @@ validated:
   run surfaced and fixed.
 - Full defect writeup, sympy evidence, and the associated performance/
   structure findings are also captured in issues #1–#13 on this repo's
-  tracker (all filed 2026-07-26; only #5 remains open as of 2026-12-05).
+  tracker (all filed 2026-07-26; all closed as of 2026-12-05).
 
 ## 10. Dependencies
 

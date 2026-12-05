@@ -33,6 +33,20 @@ then once more with the q-triple. Combined with the Lambda_p^{kn}
 transcendental integration function (Stage 1, general in (k,n,p) per the
 paper's own appendix -- not yet implemented anywhere in this repo before
 this file), this gives tau(E,n)/Delta_zeta_i(E,n) for arbitrary n.
+
+Delta-zeta_i(E,n) (Stages 7-10, zeta_term): the Jn term of Eq.(7) is
+mu Jn R^n/(8 w^2 r^(n+1)) [ci(z/r) q^(i)(E) + ck(z/r) q^(k)(E)], with
+ci = -n Pn - x Pn', ck = Pn'; each degree d of ci, ck becomes the block
+[q A_d] / Phi^(n+1+d) (the paper's q, C, B, D, F for d = 0..4) and
+integrates with Lambda_(n+1+d). Findings against the 2018 paper:
+  - Eq.(7) and Eq.(9) are twice the integral of Qi sin(E/2) (Stage 8/10);
+    the paper's own FORTRAN uses the correct factor.
+  - Eq.(9) also disagrees with Eq.(7) in 4 places (EQ9_CORRECTIONS): J2
+    C^(i) for C^(k), J3 +q^(k) for -q^(k), J4 +70F for -70F, J4 -30C for -15C.
+  - Lambda_1 as printed (atan of tan) jumps at every apocentre; it now
+    carries a branch count nrev, which fixes tau(E,n) as well (Stage 6b).
+
+Usage: py -3 analysis/tau_zeta_general_n_investigation.py [tau|zeta|all]
 """
 
 import sympy as sp
@@ -41,6 +55,7 @@ E, e, sigma, gam, phi_ = sp.symbols('E e sigma gamma phi', real=True)
 a_sym = sp.symbols('a', positive=True)
 mu, w = sp.symbols('mu w', positive=True)
 xi, eta = sp.symbols('xi eta', real=True)
+nrev = sp.Symbol('nrev', integer=True)  # apocentre-crossing count, see Lam(1,0,0)
 
 Phi = 1 + gam * sp.cos(E) + phi_ * sp.sin(E)
 
@@ -68,7 +83,15 @@ def Lam(p, k, n):
     elif p == 0 and k == 0 and n == 1:
         result = -sp.cos(E)
     elif p == 1 and k == 0 and n == 0:
-        result = (2 / sp.sqrt(1 - e**2)) * sp.atan(sp.sqrt((1 + e) / (1 - e)) * sp.tan((E - sigma) / 2))
+        # atan(tan(...)) drops by pi at every apocentre (E - sigma = pi mod
+        # 2 pi); + pi*nrev, nrev = floor((E - sigma + pi)/(2 pi)), makes it
+        # continuous. nrev is a separate symbol, filled in only when
+        # evaluating numbers (nrev_value), so it is constant under d/dE and
+        # no derivative check sees it. Every Lambda_p^{00} inherits the jump
+        # through the recursion below, so without this tau(E,n) and
+        # Delta-zeta_i(E,n) are wrong for any step that crosses apocentre.
+        result = (2 / sp.sqrt(1 - e**2)) * (
+            sp.atan(sp.sqrt((1 + e) / (1 - e)) * sp.tan((E - sigma) / 2)) + sp.pi * nrev)
     elif p > 1 and k == 0 and n == 0:
         result = (1 / ((p - 1) * (1 - e**2))) * (
             e * sp.sin(E - sigma) / Phi**(p - 1)
@@ -455,7 +478,8 @@ def verify_tau_vs_paper_eq8():
     # Lambda recursion carries gamma, phi (= -e cos(sigma), -e sin(sigma)).
     # An earlier version bound only (e, sigma, E, a, R), so the "number"
     # was still symbolic and complex() raised TypeError.
-    diff4 = (mine_J4_bracket - paper_J4).subs({gam: -e * sp.cos(sigma), phi_: -e * sp.sin(sigma)})
+    # nrev enters both sides identically, so any value will do
+    diff4 = (mine_J4_bracket - paper_J4).subs({gam: -e * sp.cos(sigma), phi_: -e * sp.sin(sigma), nrev: 0})
     free = (e, sigma, E, a_sym, R_sym, xi, eta)
     f4 = sp.lambdify(free, diff4, modules=['mpmath'])
     import mpmath
@@ -514,8 +538,443 @@ def verify_tau_differentiates_back(n_list=(2, 3, 4, 5, 6)):
         assert max_resid < 1e-30, f"n={n} differentiate-back check failed"
 
 
+# =====================================================================
+# Stages 7-10: Delta-zeta_i(E,n) -- the paper's Eq.(9), for any n.
+#
+# Baseline: the 2018 paper's Eq.(7) (dzeta_i/dE), Eq.(9) (Delta-zeta_i) and
+# its appendix (B, C, D, F). zeta_i = alpha_i, zeta_(i+4) = beta_i,
+# k = i + 2 (u5 = u1, u6 = u2), and
+#     u_l sin(E/2) = (q0 + q1 cosE + q2 sinE)/2,  q = (beta_l, -beta_l, alpha_l)
+#     u_l cos(E/2) = (q0 + q1 cosE + q2 sinE)/2,  q = (alpha_l, alpha_l, beta_l)
+#
+# The Jn term of Qi (issues #1/#3), in x = z/r:
+#     Qi = mu Jn R^n / (4 w^2 r^(n+1)) [ ci(x) u_i + ck(x) u_k ],
+#     ci = -n Pn(x) - x Pn'(x),   ck = Pn'(x)
+# (Stage 10 checks this against Qi built by differentiating Vn(u)).
+# So, for one Jn term,
+#     dalpha_i/dE =  Qi sin(E/2) =  Z'(E), sin(E/2) q-triples
+#     dbeta_i/dE  = -Qi cos(E/2) = -Z'(E), cos(E/2) q-triples
+#     Z'(E) = mu Jn R^n / (8 w^2 r^(n+1)) [ ci(x) q^(i)(E) + ck(x) q^(k)(E) ].
+# With r = a Phi and x^d = A_d(E)/Phi^d, degree d of ci or ck becomes
+# [q A_d](E) / Phi^(n+1+d). The paper's q, C, B, D, F (d = 0..4) are
+# exactly [q A_d] -- raise_depth with the q-triple -- and each canonical
+# term integrates to one Lambda_(n+1+d). Summing gives Z(E) for any n:
+#     Delta-alpha_i =  Z(E1) - Z(E0)    (sin(E/2) q-triples)
+#     Delta-beta_i  = -(Z(E1) - Z(E0))  (cos(E/2) q-triples)
+# The arrays use placeholder symbols A00p..A02p for A00..A02, so the same
+# expressions serve the symbolic comparisons with the paper (whose B..F are
+# written in the A's) and the numeric checks on a concrete (alpha, beta).
+# =====================================================================
+qi0, qi1, qi2 = sp.symbols('qi0 qi1 qi2', real=True)   # q^(i)
+qk0, qk1, qk2 = sp.symbols('qk0 qk1 qk2', real=True)   # q^(k)
+Ap0, Ap1, Ap2 = sp.symbols('A00p A01p A02p', real=True)
+QI_canon = {('c', 0): qi0, ('c', 1): qi1, ('s', 0): qi2}
+QK_canon = {('c', 0): qk0, ('c', 1): qk1, ('s', 0): qk2}
+A1p_canon = {('c', 0): Ap0, ('c', 1): Ap1, ('s', 0): Ap2}
+_Ap_cache = {}
+_qA_cache = {}
+
+
+def A_p(d):
+    """A_d(E) as a canonical dict in the placeholders A00p..A02p."""
+    if d not in _Ap_cache:
+        if d == 0:
+            _Ap_cache[d] = {('c', 0): sp.Integer(1)}
+        elif d == 1:
+            _Ap_cache[d] = dict(A1p_canon)
+        else:
+            _Ap_cache[d] = raise_depth(A_p(d - 1), A1p_canon)
+    return _Ap_cache[d]
+
+
+def qA(d, part):
+    """[q A_d](E): the paper's q (d=0), C (1), B (2), D (3), F (4), built
+    with q^(i) (part 'i') or q^(k) (part 'k')."""
+    if (d, part) not in _qA_cache:
+        _qA_cache[(d, part)] = raise_depth(A_p(d), QI_canon if part == 'i' else QK_canon)
+    return _qA_cache[(d, part)]
+
+
+def zeta_poly_coeffs(n):
+    """{('i', d): coefficient of x^d in ci, ('k', d): coefficient in ck}."""
+    xleg = sp.symbols('x_leg')
+    Pn = sp.legendre(n, xleg)
+    ci = sp.Poly(sp.expand(-n * Pn - xleg * sp.diff(Pn, xleg)), xleg)
+    ck = sp.Poly(sp.expand(sp.diff(Pn, xleg)), xleg)
+    out = {}
+    for d in range(n + 1):
+        if ci.nth(d) != 0:
+            out[('i', d)] = ci.nth(d)
+        if ck.nth(d) != 0:
+            out[('k', d)] = ck.nth(d)
+    return out
+
+
+def zeta_prefactor(n):
+    return mu * J_sym * R_sym**n / (8 * w**2 * a_sym**(n + 1))
+
+
+def zeta_integrand_term(n, Phi_expr=Phi):
+    """Z'(E) for one Jn term: the general-n Eq.(7)."""
+    total = 0
+    for (part, d), c in zeta_poly_coeffs(n).items():
+        total += c * from_canonical_basis(qA(d, part)) / Phi_expr**(n + 1 + d)
+    return zeta_prefactor(n) * total
+
+
+def zeta_block(n, part, d):
+    """Integral of [q A_d](E) / Phi^(n+1+d): one bracketed sum of Eq.(9)."""
+    p = n + 1 + d
+    return sum(coef * (Lam(p, m, 0) if kind == 'c' else Lam(p, m, 1))
+               for (kind, m), coef in qA(d, part).items())
+
+
+def zeta_term(n):
+    """Z(E) for one Jn term: the general-n Eq.(9)."""
+    return zeta_prefactor(n) * sum(c * zeta_block(n, part, d)
+                                   for (part, d), c in zeta_poly_coeffs(n).items())
+
+
+# Compiled (mpmath) forms of zeta_term(n) and tau_term(n), shared by the
+# numeric stages; compiling is the slow part at n = 5, 6.
+_ZARGS = (E, e, sigma, gam, phi_, a_sym, mu, w, J_sym, R_sym, Ap0, Ap1, Ap2,
+          qi0, qi1, qi2, qk0, qk1, qk2, nrev)
+_TARGS = (E, e, sigma, gam, phi_, a_sym, mu, w, J_sym, R_sym, xi, eta, nrev)
+_Zf_cache, _Tf_cache = {}, {}
+
+
+def _Zf(n):
+    if n not in _Zf_cache:
+        _Zf_cache[n] = sp.lambdify(_ZARGS, zeta_term(n), modules=['mpmath'], cse=True)
+    return _Zf_cache[n]
+
+
+def _Tf(n):
+    if n not in _Tf_cache:
+        _Tf_cache[n] = sp.lambdify(_TARGS, tau_term(n), modules=['mpmath'], cse=True)
+    return _Tf_cache[n]
+
+
+def verify_q_arrays():
+    print("\n--- Stage 7: [q A_d] vs the paper's appendix C, B, D, F ---")
+    A2, A3, A4 = A_p(2), A_p(3), A_p(4)
+    A10, A11, A12, A13, A14 = (A2[k] for k in [('c', 0), ('c', 1), ('c', 2), ('s', 0), ('s', 1)])
+    A20, A21, A22, A23, A24, A25, A26 = (A3[k] for k in
+        [('c', 0), ('c', 1), ('c', 2), ('c', 3), ('s', 0), ('s', 1), ('s', 2)])
+    A30, A31, A32, A33, A34, A35, A36, A37, A38 = (A4[k] for k in
+        [('c', 0), ('c', 1), ('c', 2), ('c', 3), ('c', 4), ('s', 0), ('s', 1), ('s', 2), ('s', 3)])
+    P00, P01, P02 = Ap0, Ap1, Ap2
+    q0, q1, q2 = qi0, qi1, qi2
+    # transcribed from the appendix; index m runs over the cos^m E terms
+    # first, then the sin(E) cos^(m-...) E terms, as in Eq.(9)'s sums
+    paper = {
+        'C': (1, [P00 * q0 + P02 * q2, P00 * q1 + P01 * q0, P01 * q1 - P02 * q2,
+                  P00 * q2 + P02 * q0, P01 * q2 + P02 * q1]),
+        'B': (2, [A10 * q0 + A13 * q2, A10 * q1 + A11 * q0 + A14 * q2, A11 * q1 + A12 * q0 - A13 * q2,
+                  A12 * q1 - A14 * q2, A10 * q2 + A13 * q0, A11 * q2 + A13 * q1 + A14 * q0,
+                  A12 * q2 + A14 * q1]),
+        'D': (3, [A20 * q0 + A24 * q2, A20 * q1 + A21 * q0 + A25 * q2,
+                  A21 * q1 + A22 * q0 + (A26 - A24) * q2, A22 * q1 + A23 * q0 - A25 * q2,
+                  A23 * q1 - A26 * q2, A20 * q2 + A24 * q0, A21 * q2 + A24 * q1 + A25 * q0,
+                  A22 * q2 + A25 * q1 + A26 * q0, A23 * q2 + A26 * q1]),
+        'F': (4, [A35 * q2 + A30 * q0, A30 * q1 + A31 * q0 + A36 * q2,
+                  A31 * q1 + A32 * q0 + (A37 - A35) * q2, A32 * q1 + A33 * q0 + (A38 - A36) * q2,
+                  A33 * q1 + A34 * q0 - A37 * q2, A34 * q1 - A38 * q2, A30 * q2 + A35 * q0,
+                  A31 * q2 + A35 * q1 + A36 * q0, A32 * q2 + A36 * q1 + A37 * q0,
+                  A33 * q2 + A37 * q1 + A38 * q0, A34 * q2 + A38 * q1]),
+    }
+    assert qA(0, 'i') == QI_canon
+    for name, (d, arr) in paper.items():
+        mine = qA(d, 'i')
+        keys = [('c', m) for m in range(d + 2)] + [('s', m) for m in range(d + 1)]
+        assert len(arr) == len(keys) and set(mine) <= set(keys)
+        for idx, key in enumerate(keys):
+            resid = sp.expand(mine.get(key, 0) - arr[idx])
+            assert resid == 0, f"{name}_{idx} mismatch: {resid}"
+        print(f"  {name}_0..{name}_{len(arr) - 1} == [q A_{d}] exactly (PASS)")
+
+
+def verify_integrand_vs_eq7():
+    print("\n--- Stage 8: Z'(E) vs the paper's Eq.(7), n=2,3,4 ---")
+    # Phi kept as its own symbol Ps: both sides are polynomials in 1/Ps with
+    # coefficients polynomial in cosE, sinE, so after clearing Ps the
+    # residual only has to vanish modulo sin^2 + cos^2 = 1
+    Ps = sp.Symbol('Ps', positive=True)
+    qI, qK = from_canonical_basis(QI_canon), from_canonical_basis(QK_canon)
+    Ad = {d: from_canonical_basis(A_p(d)) for d in range(5)}
+    pre, r_ = mu / (8 * w**2), a_sym * Ps
+    paper = {
+        2: pre * 2 * J_sym * R_sym**2 / r_**3 * (
+            qI * (1 - 6 * Ad[2] / Ps**2) + 3 * qK * Ad[1] / Ps),
+        3: pre * 3 * J_sym * R_sym**3 / r_**4 * (
+            qI * (4 * Ad[1] / Ps - 10 * Ad[3] / Ps**3) + qK * (5 * Ad[2] / Ps**2 - 1)),
+        4: pre * J_sym * R_sym**4 / r_**5 * (
+            qI * (-3 + 45 * Ad[2] / Ps**2 - 70 * Ad[4] / Ps**4) + qK * (35 * Ad[3] / Ps**3 - 15 * Ad[1] / Ps)),
+    }
+    c_, s_ = sp.symbols('c_ s_')
+    for n, pap in paper.items():
+        mine = zeta_integrand_term(n, Phi_expr=Ps)
+        for factor in (1, 2):
+            resid = sp.expand((pap - factor * mine) * Ps**(2 * n + 1)).subs({sp.sin(E): s_, sp.cos(E): c_})
+            resid = sp.expand(sp.rem(resid, s_**2 + c_**2 - 1, s_))
+            if resid == 0:
+                break
+        assert resid == 0, f"n={n}: Eq.(7) is not a constant multiple of Z'(E)"
+        print(f"  n={n}: Eq.(7) == {factor} x Z'(E) exactly")
+    print("  Eq.(7) matches the general-n integrand at n=2,3,4 up to the same overall")
+    print("  factor; Stage 10 decides which normalisation is right")
+
+
+# Eq.(9) as printed, and the paper's own FORTRAN (AJ234n.F, subroutine
+# delab; not in this repo), as {n: (factor, [(coef, part, d, p), ...])}:
+# the Jn bracket is factor * Sum coef * [block of [q^(part) A_d] Lambda_p],
+# relative to mu Jn R^n / (8 w^2 a^(n+1)). Eq.(9) has mu/(8w^2) outside and
+# 2 J2 R^2/a^3, 3 J3 R^3/a^4, J4 R^4/a^5 on the brackets. AJ234n.F scales
+# by acj(n) = mu Jn R^n / (2^(n+1) w^2 a^(n+1)), times 3 for n = 3 (its w2
+# is w^2: W2 = 0.5*h, h = 2w^2).
+PAPER_EQ9 = {
+    2: (2, [(1, 'i', 0, 3), (-6, 'i', 2, 5), (3, 'i', 1, 4)]),
+    3: (3, [(4, 'i', 1, 5), (-10, 'i', 3, 7), (5, 'k', 2, 6), (1, 'k', 0, 4)]),
+    4: (1, [(70, 'i', 4, 9), (45, 'i', 2, 7), (-3, 'i', 0, 5), (35, 'k', 3, 8), (-30, 'k', 1, 6)]),
+}
+FORTRAN_DELAB = {
+    2: (1, [(1, 'i', 0, 3), (-6, 'i', 2, 5), (3, 'k', 1, 4)]),
+    3: (sp.Rational(3, 2), [(4, 'i', 1, 5), (-10, 'i', 3, 7), (5, 'k', 2, 6), (-1, 'k', 0, 4)]),
+    4: (sp.Rational(1, 4), [(70, 'i', 4, 9), (45, 'i', 2, 7), (-6, 'i', 0, 5), (35, 'k', 3, 8), (-30, 'k', 1, 6)]),
+}
+# The corrections that make Eq.(9) consistent with its own Eq.(7)
+# (Stage 8) and with Z(E): (n, part, d) -> corrected (coef, part)
+EQ9_CORRECTIONS = {
+    (2, 'i', 1): (3, 'k'),     # J2: C^(i) printed, C^(k) meant (Eq.(7): q^(k) A0)
+    (3, 'k', 0): (-1, 'k'),    # J3: +q^(k) printed, Eq.(7) has 5A/Phi^2 - 1
+    (4, 'i', 4): (-70, 'i'),   # J4: +70 F printed, Eq.(7) has -70
+    (4, 'k', 1): (-15, 'k'),   # J4: -30 C printed, Eq.(7) has -15
+}
+_BLOCK = {0: 'q', 1: 'C', 2: 'B', 3: 'D', 4: 'F'}
+
+
+def _effective(table, n, corrections=None):
+    factor, terms = table[n]
+    out = {}
+    for coef, part, d, p in terms:
+        assert p == n + 1 + d, f"n={n}: Lambda_{p} printed for d={d}, expected Lambda_{n + 1 + d}"
+        if corrections and (n, part, d) in corrections:
+            coef, part = corrections[(n, part, d)]
+        out[(part, d)] = factor * coef
+    return out
+
+
+def verify_zeta_vs_eq9():
+    print("\n--- Stage 9: Z(E) vs the paper's Eq.(9) and its FORTRAN, n=2,3,4 ---")
+    print("  Each Eq.(9) bracket is a coefficient times a block Sum X_m Lambda_p, with")
+    print("  X = q, C, B, D, F = [q A_d] (Stage 7) and p = n+1+d (asserted). Coefficients")
+    print("  are relative to mu Jn R^n / (8 w^2 a^(n+1)); ratio = source / Z(E).")
+    for n in (2, 3, 4):
+        mine = zeta_poly_coeffs(n)
+        eq9 = _effective(PAPER_EQ9, n)
+        ftn = _effective(FORTRAN_DELAB, n)
+        print(f"  n={n}:  block      Z(E)     Eq.(9)  ratio    AJ234n.F  ratio")
+        for key in sorted(set(mine) | set(eq9) | set(ftn), key=lambda k: (k[1], k[0])):
+            part, d = key
+            m, a9, af = mine.get(key, 0), eq9.get(key, 0), ftn.get(key, 0)
+            r9 = str(a9 / m) if m != 0 else ("-" if a9 == 0 else "absent in Z")
+            rf = str(af / m) if m != 0 else ("-" if af == 0 else "absent in Z")
+            print(f"        {_BLOCK[d] + '^(' + part + ')':8s} {str(m):>8s} {str(a9):>8s}  {r9:8s} {str(af):>8s}  {rf}")
+        corrected = _effective(PAPER_EQ9, n, EQ9_CORRECTIONS)
+        assert set(corrected) == set(mine) and all(corrected[k] / mine[k] == 2 for k in mine), \
+            f"n={n}: corrected Eq.(9) is not 2 x Z(E)"
+    for n in (2, 3):
+        ftn = _effective(FORTRAN_DELAB, n)
+        assert set(ftn) == set(zeta_poly_coeffs(n)) and all(ftn[k] == zeta_poly_coeffs(n)[k] for k in ftn)
+    print("  With the 4 corrections in EQ9_CORRECTIONS, Eq.(9) == 2 x Z(E) at n=2,3,4,")
+    print("  i.e. it agrees with its own Eq.(7) (Stage 8). AJ234n.F == Z(E) exactly at n=2,3")
+    print("  (coefficients); its n=4 differs in the B, D, F blocks (its J4 Qi, issue #1).")
+
+
+def u_space_Qi(n):
+    """Jn term of Q_i, i = 1..4, by differentiating Vn(u) directly:
+        Qi = (1/(2 w^2)) [ (Vn/2) u_i + (r/4) dVn/du_i ],
+        Vn = (mu/r) Jn (R/r)^n Pn(z/r),  r = |u|^2,  z = 2(u1 u3 + u2 u4)
+    -- the KS element equations behind the paper's Eq.(3) (the formula
+    issue #1 validated and issue #6's harness integrates). Independent of
+    the ci/ck polynomials used to build Z(E)."""
+    u = sp.symbols('u1:5', real=True)
+    r = sum(ui**2 for ui in u)
+    z = 2 * (u[0] * u[2] + u[1] * u[3])
+    V = (mu / r) * J_sym * (R_sym / r)**n * sp.legendre(n, z / r)
+    return u, [(V / 2 * u[i] + r / 4 * sp.diff(V, u[i])) / (2 * w**2) for i in range(4)]
+
+
+def ks_orbit(alpha, beta):
+    """Unperturbed KS orbit u(E) = alpha cos(E/2) + beta sin(E/2): a, gamma,
+    phi, e, sigma from r = |u|^2 = a Phi(E), and A00..A02 from
+    z = 2(u1 u3 + u2 u4) = a A1(E). Holds for any (alpha, beta)."""
+    import mpmath
+    al2 = sum(x * x for x in alpha)
+    be2 = sum(x * x for x in beta)
+    ab = sum(x * y for x, y in zip(alpha, beta))
+    a_v = (al2 + be2) / 2
+    g_v, f_v = (al2 - be2) / (2 * a_v), ab / a_v
+    P = alpha[0] * alpha[2] + alpha[1] * alpha[3]
+    Q = beta[0] * beta[2] + beta[1] * beta[3]
+    X = alpha[0] * beta[2] + beta[0] * alpha[2] + alpha[1] * beta[3] + beta[1] * alpha[3]
+    return dict(a=a_v, gam=g_v, phi=f_v, e=mpmath.sqrt(g_v**2 + f_v**2),
+                sigma=mpmath.atan2(-f_v, -g_v), A0=(P + Q) / a_v, A1=(P - Q) / a_v, A2=X / a_v)
+
+
+def nrev_value(Ev, sig):
+    """Branch count for Lam(1,0,0): apocentre passages E - sigma = pi mod 2 pi."""
+    import mpmath
+    return mpmath.floor((Ev - sig + mpmath.pi) / (2 * mpmath.pi))
+
+
+# Two test orbits as KS (alpha, beta), beta projected by _test_orbit:
+# e = 0.264 and e = 0.797, sigma generic. Steps relative to sigma: one
+# short, and one of 8 rad that crosses apocentre (E - sigma = pi).
+_TEST_ORBITS = {
+    'e~0.26': (('0.83', '-0.41', '0.27', '0.56'), ('0.12', '0.74', '-0.63', '0.19')),
+    'e~0.80': (('1.1', '0.2', '-0.3', '0.4'), ('0.1', '-0.35', '0.2', '0.15')),
+}
+_TEST_STEPS = (('0.3', '1.4'), ('-1.0', '7.0'))
+_TEST_CONSTS = dict(mu='1', w='0.7', R='0.3', J='1')
+
+
+def _test_orbit(al_s, be_s):
+    """(alpha, beta) as mpf, with beta projected onto the KS bilinear relation
+    alpha4 beta1 - alpha3 beta2 + alpha2 beta3 - alpha1 beta4 = 0. Z(E) is an
+    identity for any (alpha, beta), but the appendix's Keplerian form of the
+    A's (A00 = -e xi, ...), which tau_term uses, holds only on a physical KS
+    orbit: for the raw pairs above the xi mismatch is ~0.1."""
+    import mpmath
+    al = [mpmath.mpf(x) for x in al_s]
+    be = [mpmath.mpf(x) for x in be_s]
+    v = [al[3], -al[2], al[1], -al[0]]
+    lam = sum(x * y for x, y in zip(v, be)) / sum(x * x for x in v)
+    return al, [b - lam * vj for b, vj in zip(be, v)]
+
+
+def verify_zeta_quadrature(n_list=(2, 3, 4, 5, 6)):
+    """The decisive check, and the only exact one beyond J4: over a finite
+    step, Delta-alpha_i and Delta-beta_i from Z(E) must equal direct
+    quadrature of Qi(n) sin(E/2) and -Qi(n) cos(E/2) along the same
+    unperturbed orbit, with Qi from u_space_Qi (Vn differentiated in u).
+    This fixes the overall normalisation (Eq.(7)/(9) vs Z(E), Stage 8/9),
+    the minus sign on dbeta/dE, the q-triples, k = i+2, and the apocentre
+    branch of Lambda_1."""
+    print("\n--- Stage 10: Z(E1) - Z(E0) vs quadrature of Qi(n) sin(E/2), -Qi(n) cos(E/2) (50 digits) ---")
+    import mpmath
+    mpmath.mp.dps = 50
+    mpf = mpmath.mpf
+    cst = {k: mpf(v) for k, v in _TEST_CONSTS.items()}
+    for n in n_list:
+        Zf = _Zf(n)
+        u_syms, Qs = u_space_Qi(n)
+        Qf = [sp.lambdify(u_syms + (mu, w, J_sym, R_sym), Qi, modules=['mpmath'], cse=True) for Qi in Qs]
+        worst, smallest, no_branch = mpf(0), None, None
+        for label, (al_s, be_s) in _TEST_ORBITS.items():
+            al, be = _test_orbit(al_s, be_s)
+            ob = ks_orbit(al, be)
+
+            def Z(Ev, tq_i, tq_k, nr=None):
+                return Zf(Ev, ob['e'], ob['sigma'], ob['gam'], ob['phi'], ob['a'], cst['mu'], cst['w'],
+                          cst['J'], cst['R'], ob['A0'], ob['A1'], ob['A2'], *tq_i, *tq_k,
+                          nrev_value(Ev, ob['sigma']) if nr is None else nr)
+
+            for i in range(4):
+                k = (i + 2) % 4
+                for branch in ('alpha', 'beta'):
+                    if branch == 'alpha':
+                        def tri(l):
+                            return (be[l], -be[l], al[l])
+                        half, sign = mpmath.sin, 1
+                    else:
+                        def tri(l):
+                            return (al[l], al[l], be[l])
+                        half, sign = mpmath.cos, -1
+
+                    def integrand(Ev):
+                        c, s = mpmath.cos(Ev / 2), mpmath.sin(Ev / 2)
+                        u = [al[j] * c + be[j] * s for j in range(4)]
+                        return sign * Qf[i](*u, cst['mu'], cst['w'], cst['J'], cst['R']) * half(Ev / 2)
+
+                    for (d0, d1) in _TEST_STEPS:
+                        E0, E1 = ob['sigma'] + mpf(d0), ob['sigma'] + mpf(d1)
+                        closed = sign * (Z(E1, tri(i), tri(k)) - Z(E0, tri(i), tri(k)))
+                        quad = mpmath.quad(integrand, mpmath.linspace(E0, E1, 9))
+                        worst = max(worst, abs(closed - quad) / abs(quad))
+                        smallest = abs(quad) if smallest is None else min(smallest, abs(quad))
+                        if no_branch is None and d0 == '-1.0':
+                            # same step with Lambda_1's branch term left out
+                            raw = sign * (Z(E1, tri(i), tri(k), 0) - Z(E0, tri(i), tri(k), 0))
+                            no_branch = abs(raw - quad) / abs(quad)
+        status = "PASS" if worst < 1e-30 else "FAIL"
+        print(f"  n={n}: max rel. residual {mpmath.nstr(worst, 3)} over 2 orbits x 4 i x (alpha, beta) x 2 steps"
+              f"  (|Delta| >= {mpmath.nstr(smallest, 3)})  {status}")
+        print(f"        same apocentre-crossing step without the branch term: rel. error {mpmath.nstr(no_branch, 3)}")
+        assert worst < 1e-30, f"n={n}: Z(E) does not integrate Qi(n)"
+
+
+def verify_tau_across_apocentre(n_list=(2, 3, 4, 5, 6)):
+    """tau_term(n) over the same finite steps as Stage 10 (including one
+    across apocentre) vs quadrature of its dtau/dE term. Stage 6's
+    differentiate-back check cannot see a constant jump, so this is the
+    check on Lambda_1's branch term for tau. tau_term is written in
+    (e, sigma, xi, eta); xi and eta come from A00..A02 via the appendix's
+    own A00 = -e xi, A01, A02, and the redundant one is checked."""
+    print("\n--- Stage 6b: tau_term(n) over finite steps (incl. apocentre) vs quadrature (50 digits) ---")
+    import mpmath
+    mpmath.mp.dps = 50
+    mpf = mpmath.mpf
+    cst = {k: mpf(v) for k, v in _TEST_CONSTS.items()}
+    for n in n_list:
+        Tf = _Tf(n)
+        worst = mpf(0)
+        for label, (al_s, be_s) in _TEST_ORBITS.items():
+            al, be = _test_orbit(al_s, be_s)
+            ob = ks_orbit(al, be)
+            sig, ecc = ob['sigma'], ob['e']
+            xi_v = -ob['A0'] / ecc
+            assert abs(xi_v - (ob['A1'] * mpmath.cos(sig) + ob['A2'] * mpmath.sin(sig))) < mpf(10)**-40
+            eta_v = (-ob['A1'] * mpmath.sin(sig) + ob['A2'] * mpmath.cos(sig)) / mpmath.sqrt(1 - ecc**2)
+
+            def T(Ev):
+                return Tf(Ev, ecc, sig, ob['gam'], ob['phi'], ob['a'], cst['mu'], cst['w'], cst['J'], cst['R'],
+                          xi_v, eta_v, nrev_value(Ev, sig))
+
+            def integrand(Ev):
+                c, s = mpmath.cos(Ev / 2), mpmath.sin(Ev / 2)
+                u = [al[j] * c + be[j] * s for j in range(4)]
+                r = sum(x * x for x in u)
+                z = 2 * (u[0] * u[2] + u[1] * u[3])
+                return (cst['mu'] / (8 * cst['w']**3)) * (n - 1) * cst['J'] * (cst['R'] / r)**n \
+                    * mpmath.legendre(n, z / r)
+
+            for (d0, d1) in _TEST_STEPS:
+                E0, E1 = sig + mpf(d0), sig + mpf(d1)
+                quad = mpmath.quad(integrand, mpmath.linspace(E0, E1, 9))
+                worst = max(worst, abs(T(E1) - T(E0) - quad) / abs(quad))
+        status = "PASS" if worst < 1e-30 else "FAIL"
+        print(f"  n={n}: max rel. residual {mpmath.nstr(worst, 3)} over 2 orbits x 2 steps  {status}")
+        assert worst < 1e-30, f"n={n}: tau_term fails over a finite step"
+
+
 if __name__ == "__main__":
+    import sys
     from sympy.core.cache import clear_cache
+
+    which = sys.argv[1] if len(sys.argv) > 1 else "all"   # tau | zeta | all
+    if which not in ("tau", "zeta", "all"):
+        sys.exit("usage: tau_zeta_general_n_investigation.py [tau|zeta|all]")
+    if which == "zeta":
+        verify_q_arrays()
+        clear_cache()
+        verify_integrand_vs_eq7()
+        clear_cache()
+        verify_zeta_vs_eq9()
+        clear_cache()
+        verify_zeta_quadrature()
+        print("\nDelta-zeta_i(E,n) [Stages 7-10] complete and verified.")
+        sys.exit(0)
 
     verify_lambda_derivative([
         (1, 0, 0), (2, 0, 0), (3, 0, 0), (4, 0, 0), (5, 0, 0),
@@ -537,8 +996,21 @@ if __name__ == "__main__":
     verify_tau_vs_paper_eq8()
     clear_cache()
     verify_tau_differentiates_back()
+    clear_cache()
+    verify_tau_across_apocentre()
     print("\ntau(E,n) [Stage 4/5/6] complete and verified against the paper's")
     print("own Eq.(8) at n=2,3 (zero symbolic residual) and n=4 (numeric,")
     print("50 digits), and against the")
     print("independently-validated dtau_dE(n) at n=2..6 (differentiate-back,")
-    print("numeric).")
+    print("and over finite steps including apocentre, numeric).")
+
+    if which == "all":
+        clear_cache()
+        verify_q_arrays()
+        clear_cache()
+        verify_integrand_vs_eq7()
+        clear_cache()
+        verify_zeta_vs_eq9()
+        clear_cache()
+        verify_zeta_quadrature()
+        print("\nDelta-zeta_i(E,n) [Stages 7-10] complete and verified.")
