@@ -199,8 +199,11 @@ the raw regularized ODE against the Qᵢ(n)/dτ(n) system directly (~1e-11
 agreement, n=2..6). Issue #5's closed forms are checked exactly in
 `4_Oblateness_Integration.nb` and cross-checked in Python against direct
 quadrature of Qᵢ(n) sin(E/2) and −Qᵢ(n) cos(E/2) (§9). The paper's own
-Eq. (10) bilinear-relation check on a multi-step trajectory has not been run
-for any n.
+Eq. (10) bilinear-relation check is in notebook 4, section 9: exact for the
+structure (B is kept to first order for any n and any coefficients), and
+run on the paper's multi-step trajectory with J₂–J₄ (|B| below 5e-9 km over
+five revolutions). Because it holds for any coefficients, it cannot check
+the coefficients of Eq. (9); the term-by-term comparison does that.
 
 ## 9. Known Limitations
 
@@ -300,9 +303,38 @@ validated:
     Λ¹⁰ (swapped), and AL10(10), AL20(10) (Λ₉¹⁰, Λ₉²⁰, used in t8) are
     never set. An earlier copy (2017-08-19) lacks the `ANG` correction, so
     its Λ₁ has the wrong sign.
-  - Not done: the paper's multi-step Eq. (10) check, and the precision of
-    the Λ recursion (which divides by e and, removably, by φ) for
-    near-circular orbits.
+  - The paper's Eq. (10) check (notebook 4, section 9). B := α₄β₁ − α₃β₂ +
+    α₂β₃ − α₁β₄ = bil(α, β), where bil is the KS bilinear form, and
+    bil(u, u′) = wB, so B = 0 is the bilinear relation. Exact results:
+    - Along the exact equations, dB/dE = bil(Q, u). That is 0 for
+      Qᵢ = cI·uᵢ + cK·u_k whatever cI and cK are, so for every n; it was
+      checked from thesis 2.59 for n = 2–8.
+    - After a closed-form step, B(α + Δα, β + Δβ) = B + B1 + bil(Δα, Δβ).
+      The first-order part B1 = bil(Δα, β) + bil(α, Δβ) is identically 0
+      for Δζᵢ(E, n), n = 2–8, with every Λ and A left free. It is also 0
+      for any coefficients that are common to all i and to α and β, because
+      each q-slot cancels on its own.
+    - Every version of Eq. (9) has that shape: the derivation, thesis 3.10
+      as printed, and `AJ234n.F`, whose `delab` returns DALFA and DBETA from
+      the same coefficients with the two triples. So none of the errata
+      above changes B at first order, and Eq. (10) cannot detect them.
+    - With β′ = +Qᵢ cos(E/2), as paper Eq. (3) prints it, B1 = 2c₂B + 2d₂K
+      (K = α₂β₁ − α₁β₂ + α₄β₃ − α₃β₄). That is not 0 even when B = 0, so
+      Eq. (10) would catch that sign.
+
+    On the paper's multi-step run (Table 1 constants; Table 2 cases A and
+    B at perigee, so E₀ = 0; J₂–J₄; 1° steps from the latest elements;
+    1800 steps), with each step's geometry taken exactly from its starting
+    elements:
+    - |B| stays below 3.0e-9 km (A) and 4.6e-9 km (B).
+    - B at the end of each revolution changes by about +1.8e-11 km (A) and
+      −3.8e-11 km (B).
+    - B − B₀ equals the sum of bil(Δα, Δβ) over the steps to 129 digits.
+    - The runs at 120 and 80 digits (fixed precision) agree to 77 digits
+      or more.
+    - The paper quotes B ~ 1e-7 for its solution, run not stated.
+  - Not done: the precision of the Λ recursion (which divides by e and,
+    removably, by φ) for near-circular orbits in double precision.
   - History: τ(E, n) was built in the sympy script on 2026-08-31; its
     n = 4 and n = 2–6 checks first ran on 2026-12-05 (unbound ξ, η, γ, φ,
     double-precision inputs and a `lambdify` memory error fixed).
@@ -315,8 +347,8 @@ validated:
   rtol=1e-12) for **n=2,3,4,5,6**, including n=5,6 where no published
   ground truth exists anywhere. This validates the differential-level
   formulas directly; it is not the paper's own bilinear-relation/Eq.(10)
-  check on an *integrated* trajectory, which still needs #5's closed form
-  first. Two setup bugs were found and fixed along the way (not in the
+  check on an *integrated* trajectory, which is now in notebook 4,
+  section 9 (see #5 above). Two setup bugs were found and fixed along the way (not in the
   validated formulas): `w` is not a free parameter — it must satisfy
   `w² = (μ - r·Vₙ)/(2r + 8|u*|²)`, tying it to the chosen `(u0,u0*)`; and
   the first-choice initial condition produced a genuine near-collision
