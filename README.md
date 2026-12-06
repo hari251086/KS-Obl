@@ -49,8 +49,12 @@ Where it stands:
   Eqs. (7) and (9) (thesis 3.7, 3.10) are twice the true value, Eq. (9) has
   four further coefficient errors at J₂–J₄, its Λₚ⁰⁰ recursion has
   √(1−e²) where (1−e²) belongs, Λ₁ needs a branch term at apocentre, and
-  A30 is misprinted. The FORTRAN code is right at J₂ and J₃; at J₄ it
-  carries the wrong Qᵢ.
+  A30 is misprinted. The thesis's Eqs. (2.50)–(2.51) use the energy with
+  the sign opposite to its Eq. (2.53). The FORTRAN code's formulas are
+  right at J₂ and J₃ and carry the wrong Qᵢ at J₄. Run against quadrature,
+  it also has seven coding slips (§6). One leaves its τ terms at an index
+  that is never set, so its 2018 run had no τ correction. A corrected copy
+  now sits beside the original.
 
 No other repo under `GitHub\` uses this one, and it uses none of them. KSROP
 propagates numerically with the full geopotential; an analytical general-n
@@ -74,11 +78,14 @@ KS-Obl/
 │                                          the comparison with the thesis, paper and FORTRAN (#5)
 ├── scratch_lunar_tesseral_harmonics.nb    lunar tesseral potential, split out of notebook 1 (#11);
 │                                          a separate problem, not part of the Jₙ work
-└── analysis/
-    ├── qi_general_n_investigation.py      Qᵢ(n) derivation record and check against Sharma 1993 (#1, #3)
-    ├── dtau_general_n_investigation.py    dτ/dE(n) coefficient derivation and check (#4)
-    ├── num_harness_general_n.py           RK4 harness: Qᵢ(n), dτ/dE(n) against the raw ODE, n = 2–6 (#6)
-    └── tau_zeta_general_n_investigation.py  sympy cross-check of τ(E, n), Δζᵢ(E, n) (#5)
+├── analysis/
+│   ├── qi_general_n_investigation.py      Qᵢ(n) derivation record and check against Sharma 1993 (#1, #3)
+│   ├── dtau_general_n_investigation.py    dτ/dE(n) coefficient derivation and check (#4)
+│   ├── num_harness_general_n.py           RK4 harness: Qᵢ(n), dτ/dE(n) against the raw ODE, n = 2–6 (#6)
+│   └── tau_zeta_general_n_investigation.py  sympy cross-check of τ(E, n), Δζᵢ(E, n) (#5)
+└── tools/
+    ├── gen_nb4.py                         writes notebook 4's text and code cells (no outputs)
+    └── run_notebook.wls                   evaluates a notebook headless and saves it with its outputs
 ```
 
 There is no compiled source and no data directory.
@@ -94,7 +101,8 @@ There is no compiled source and no data directory.
 4. To read the derivations, open the four numbered notebooks in Mathematica
    and evaluate each one top to bottom in its own kernel (§5). Notebook 4 is
    saved with its outputs and re-evaluates in about 75 seconds, 70 of them
-   in section 9's multi-step run.
+   in section 9's multi-step run. Without a front end,
+   `tools/run_notebook.wls` evaluates a whole notebook headless (§4).
 5. For the method and the full findings, read `ALGORITHM.md`.
 
 ## 4. Building / Setup
@@ -113,9 +121,14 @@ There is nothing to build.
   this also checks a hand-edited file's syntax), take an `"Input"` cell's
   `BoxData`, and run
   `ReleaseHold[ToExpression[boxes, StandardForm, HoldComplete]]`, which
-  evaluates it as Shift+Enter would. Evaluate only the cells under test: a
-  whole notebook can take minutes or time out once cells build large
-  expressions. `StringStartsQ` does not exist in 10.0; use
+  evaluates it as Shift+Enter would. `tools/run_notebook.wls` does this for
+  every Input cell in order, with the kernel held to one thread, and saves
+  a copy with the outputs. From the repo root, set `NB_IN` and `NB_OUT` to
+  the input and output paths and run
+  `math -noprompt -run '<<"tools/run_notebook.wls"; Exit[]'`. Notebook 2
+  takes 2 s this way and notebook 4 about 75 s. Notebooks 1 and 3 can take
+  minutes or time out once cells build large expressions; evaluate only the
+  cells under test there. `StringStartsQ` does not exist in 10.0; use
   `StringMatchQ[str, prefix ~~ ___]`.
 
 ## 5. Running
@@ -137,7 +150,11 @@ found; their names make that explicit:
 
 Notebook 4 keeps each code cell to a single expression, so it evaluates the
 same way in the front end and headless (`ToExpression` of each cell's
-boxes); its code cells are stored as plain text, like notebook 2's.
+boxes); its code cells are stored as plain text, like notebook 2's. It is
+generated: `py -3 tools/gen_nb4.py <file>` writes its text and code cells,
+and `tools/run_notebook.wls` evaluates them and saves the notebook with its
+outputs. The committed notebook is exactly that output (byte for byte,
+checked 2026-12-06), so edit the generator, not the notebook.
 
 **Scripts.** Each script in `analysis/` runs standalone from the repo root,
 prints its checks to the console and writes no files. See §6.
@@ -149,7 +166,8 @@ prints its checks to the console and writes no files. See §6.
 The four scripts in `analysis/` and the checks in notebook 4 are the test
 suite. Each script asserts its own checks and exits with an error on the
 first failure; each check in notebook 4 prints 0, {0} or True when it
-passes. Results from running all of them on 2026-12-05 (all pass):
+passes. Results of the scripts from 2026-12-05 and of the notebooks from
+2026-12-06 (all pass):
 
 | Script | What it checks | Result | Time |
 |---|---|---|---|
@@ -159,9 +177,35 @@ passes. Results from running all of them on 2026-12-05 (all pass):
 | `tau_zeta_general_n_investigation.py` | Λ integrals; z/r and r identities; A arrays against the paper's at depth 2–4; τ(E, n) against Eq. (8) at n = 2, 3, 4; each Jₙ term of τ differentiated back to its dτ/dE term, and over finite steps (one across apocentre) against quadrature, n = 2–6; the q-arrays against the appendix's B, C, D, F; the integrand against Eq. (7) and Δζᵢ(E, n) against Eq. (9) and `AJ234n.F` at n = 2, 3, 4; Δαᵢ, Δβᵢ over finite steps against quadrature of Qᵢ(n) sin(E/2), −Qᵢ(n) cos(E/2), with Qᵢ differentiated from the potential, n = 2–6 | **pass**: Eq. (8) zero residual at n = 2, 3 and 1e-48 at n = 4; τ differentiate-back below 1e-54, finite steps below 2e-46; arrays exact; Eq. (7) = 2× and Eq. (9) as in notebook 4; Δζ finite steps below 6e-44 (all at 50 digits) | 33 min |
 | `4_Oblateness_Integration.nb` (headless, Mathematica 10.0 kernel) | Qᵢ and τ′ from the potential split into the (r, z) form, n = 2–10; thesis 3.4 and 3.7 against them; substitutions 3.5 and 3.8; the coefficient-array rule against direct reduction (d = 1–8) and the printed A, B, C, D, F arrays; each Λ recursion step for symbolic p and m; d/dE of τ(E, n), Δζᵢ(E, n) against their integrands, n = 2–8; Λ coverage; comparison tables against thesis 3.9, 3.10 and `AJ234n.F`; Eq. (10): B as the KS bilinear relation, dB/dE = 0 for the exact equations (n = 2–8 and any n), the first-order change B1 of Δζᵢ(E, n) (n = 2–8, and for any coefficients), B1 with the paper's printed Eq. (3) sign; the initial KS states against Table 2; B along the paper's multi-step run (cases A, B; J₂–J₄; 1° steps; 1800 steps) at 120 and 80 digits | **pass**: every identity exact; printed 3.7 = 2× derived; printed arrays agree except A30; the printed Λₚ⁰⁰ (√(1−e²)) fails its step check, the corrected one passes; all 172 Λ needed up to n = 8 (p ≤ 17) are reached; B1 = 0 exactly, and 2c₂B + 2d₂K ≠ 0 with the printed Eq. (3) sign; max \|B\| 3.0e-9 km (A), 4.6e-9 km (B); B − B₀ = Σ bil(Δα, Δβ) to 129 digits; the two precisions agree to 77 digits or more | 75 s |
 
-`2_Oblateness_Verifications.nb` is the same Qᵢ check inside Mathematica: it
-rebuilds `Q1n[n]` and expects a zero residual against ground truth at
-n = 2, 3, 4. It was not re-run for this update.
+| `2_Oblateness_Verifications.nb` (headless, Mathematica 10.0 kernel) | the Qᵢ check inside Mathematica: `Q1n[n]` rebuilt and compared with the 2018 paper at n = 2 and Sharma 1993 at n = 3, 4 | **pass**: residual 0 at n = 2, 3, 4 | 2 s |
+
+**`AJ234n.F` check (2026-12-06).** The FORTRAN code is not in this repo,
+so its harness is not either; it sits beside the code. Every slip found by
+reading `delab` was confirmed by running it. Cumulative fix variants of
+`delab` were called at e = 0.2 over four E intervals and compared with
+direct quadrature (30 digits) of the first-order integrands on `delab`'s
+own geometry:
+
+- The original stops at `ttao(kk)` under gfortran: `kk` is never set in
+  `delab`.
+- With `kk` → `ii`, J₂ and the J₂ and J₄ τ terms agree (1e-12, 3e-14,
+  1e-10). J₃, J₄ and the J₃ τ term have relative errors of 28, 68 and 41.
+- The J₃ τ term agrees once its −3 multiplies A1 instead of A1² (3e-12).
+- J₃ agrees once AL40(8) is set and t7's swap undone (5e-12).
+- J₄ agrees once AL10(10) and AL20(10) are set and its coefficients are
+  the derived −140, 90, 70 (7e-10).
+- A zeroing loop that writes two elements past `delab`'s arrays, and past
+  the caller's, changes nothing once bounded.
+
+On the 38077 inputs kept with the code (e = 0.0016), the corrected program
+moves the 2018 output by up to 0.46 km and 0.87 s:
+
+- The 2018 times match a run with the τ sums dropped to within 0.02 s
+  (0.88 s with them), so that run had no τ correction.
+- Its driver did not reset a between its single-step runs. The stale a was
+  up to 14 km off, which moves positions by up to 0.11 km.
+
+A corrected copy with the eight fixes sits beside the original.
 
 ## 7. Inputs & Outputs
 
@@ -186,7 +230,10 @@ initial states) as exact numbers typed into the notebook.
 - **The Λ recursion, as published, divides by e and by φ.** Both are
   removable singularities ((e² − γ²)/φ is φ), but the formulas cannot be
   evaluated as written at e = 0 or φ = 0, and lose precision near them. Not
-  quantified here.
+  quantified for the closed form here. `AJ234n.F` builds its Λ from
+  differences divided by eᵐ. At e = 0.0016 its single-step result differs
+  by up to 0.14 km and 0.02 s between two builds of the same source
+  (gfortran -O0 and -O2), so rounding alone is at the 0.1 km level there.
 - **The paper's Eq. (10) check tests structure, not coefficients.** B
   changes at first order only if an update breaks the structure of Eq. (9):
   the uᵢ/u_k pairing, the q-triples, or the sign of the β equation. Any
@@ -203,6 +250,22 @@ initial states) as exact numbers typed into the notebook.
 
 ## 9. Version History
 
+- **2026-12-06**: #5 loose ends closed.
+  - Notebook 2 re-run headless: residual 0 at n = 2, 3, 4.
+  - Notebook 4's generator and a headless runner added as
+    `tools/gen_nb4.py` and `tools/run_notebook.wls`. Regenerating
+    reproduced the committed notebook byte for byte.
+  - The report's time relation checked against thesis Eq. (2.60),
+    t = τ − (u·u*)/w. The thesis's Eqs. (2.50)–(2.51) use the energy with
+    the sign opposite to its Eq. (2.53).
+  - `AJ234n.F` run against quadrature (§6). The three slips found by
+    reading are confirmed, and five more found: AL40(8) never set (J₃); the
+    J₃ τ term's −3 on A1² instead of A1; the τ terms stored at an index
+    (`kk`) that `delab` never sets, so the 2018 run had no τ correction; a
+    zeroing loop that writes past its arrays; and a driver that did not
+    reset a between single-step runs.
+  - Notebook 4's section 7 updated to match. A corrected copy of the code
+    sits beside the original (not in this repo).
 - **2026-12-05**: The paper's Eq. (10) bilinear-relation check, in notebook
   4's new section 9 (#5). B = bil(α, β) is the KS bilinear relation
   (bil(u, u′) = wB). The exact element equations keep B constant for every
@@ -314,14 +377,17 @@ inherit anything KSROP adopts.
   #1, #3 and #4.
 - Sellamuthu, H., "Regularized Astrodynamics using Kustaanheimo-Stiefel
   Space," PhD thesis, Karunya Institute of Technology and Sciences.
-  Chapter 2 (Eqs. 2.56, 2.59) has the full Qᵢ and τ′ derivation and
+  Chapter 2 (Eqs. 2.56, 2.59, 2.60) has the full Qᵢ, τ′ and time-relation
+  derivation and
   Chapter 3 (Eqs. 3.1–3.10) the fuller form of the 2018 paper that
   notebook 4 follows; both outrank the paper where they differ.
 - The author's FORTRAN implementation `AJ234n.F` (subroutine `delab`), the
   working J₂+J₃+J₄ analytical solution behind the paper's KSANAL results.
   The 2018-01-09 version is the one compared in notebook 4; an earlier copy
   (2017-08-19) lacks its `ANG` correction, without which its Λ₁ has the
-  wrong sign. Not in this repo.
+  wrong sign. A corrected copy, `AJ234n_corrected.F` (eight fixes listed in
+  its header, 2026-12-06), sits beside the original with the harness that
+  checked it (§6). None of these is in this repo.
 - Stiefel, E. L., and Scheifele, G., *Linear and Regular Celestial
   Mechanics*, Springer-Verlag, 1971. Sections 38–42 give the general
   regularized perturbed equations.

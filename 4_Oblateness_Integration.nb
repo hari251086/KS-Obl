@@ -10,10 +10,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       158,          7]
-NotebookDataLength[    176581,       5051]
-NotebookOptionsPosition[    169092,       4861]
-NotebookOutlinePosition[    169358,       4874]
-CellTagsIndexPosition[    169315,       4871]
+NotebookDataLength[    176806,       5054]
+NotebookOptionsPosition[    169315,       4864]
+NotebookOutlinePosition[    169581,       4877]
+CellTagsIndexPosition[    169538,       4874]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -2673,12 +2673,15 @@ checked to be n + 1 + d (\[CapitalDelta]\[Zeta]) and n + d (\[Tau]). Thesis \
 thesis 3.8, as in 3.7), and, against its own 3.7, C^(i) for C^(k) at J2, \
 +q^(k) for -q^(k) at J3, +70 F for -70 F and -30 C for -15 C at J4. AJ234n.F \
 (delab: t1..t12 times acj(n), w2 = w^2): equal to the derivation at J2 and \
-J3; at J4 it implements the printed J4 Q_i of thesis 3.4 (section 2). Two \
-coding slips there do not show in the table: t7 pairs q1 with \
-\[CapitalLambda]^01 and q2 with \[CapitalLambda]^10 (swapped), and AL10(10), \
-AL20(10) (\[CapitalLambda]_9^10, \[CapitalLambda]_9^20, used in t8) are never \
-set. Thesis 3.9 = paper Eq. 8 = AJ234n.F's tao terms: equal to \[Tau](E, n), \
-which uses (n - 1).\
+J3; at J4 it implements the printed J4 Q_i of thesis 3.4 (section 2). Its \
+coding slips do not show in the table; running delab against quadrature \
+confirms each (README section 6): t7 pairs q1 with \[CapitalLambda]^01 and q2 \
+with \[CapitalLambda]^10 (swapped); AL40(8) (\[CapitalLambda]_7^40, J3, in \
+t5) and AL10(10), AL20(10) (\[CapitalLambda]_9^10, \[CapitalLambda]_9^20, J4, \
+in t8) are never set. Thesis 3.9 = paper Eq. 8: equal to \[Tau](E, n), which \
+uses (n - 1). AJ234n.F's tao terms have the same coefficients, but its J3 \
+term multiplies the -3 by the A1^2 array instead of A1, and all three are \
+stored at an index (kk) that delab never sets.\
 \>", "Text"],
 
 Cell[BoxData[
@@ -3181,8 +3184,8 @@ Cell[BoxData[
         RowBox[{"\"\<J\>\"", " ", "<>", " ", 
          RowBox[{"ToString", "[", "n", "]"}], " ", "<>", " ", 
          "\"\< block\>\""}], ",", " ", "\"\<Lambda order\>\"", ",", " ", 
-        "\"\<derived\>\"", ",", " ", "\"\<thesis 3.9 = AJ234n.F\>\"", ",", 
-        " ", "\"\<ratio\>\""}], "}"}]}], "]"}], ",", " ", 
+        "\"\<derived\>\"", ",", " ", "\"\<thesis 3.9\>\"", ",", " ", 
+        "\"\<ratio\>\""}], "}"}]}], "]"}], ",", " ", 
     RowBox[{"Frame", " ", "->", " ", "All"}]}], "]"}]}]], "Input"],
 
 Cell[BoxData[
@@ -3200,7 +3203,7 @@ Cell[BoxData[
     {
      TagBox[GridBox[{
         {"\<\"J2 block\"\>", "\<\"Lambda order\"\>", "\<\"derived\"\>", \
-"\<\"thesis 3.9 = AJ234n.F\"\>", "\<\"ratio\"\>"},
+"\<\"thesis 3.9\"\>", "\<\"ratio\"\>"},
         {"\<\"A1^0\"\>", "2", 
          RowBox[{"-", 
           FractionBox["1", "2"]}], 
@@ -3217,7 +3220,7 @@ Cell[BoxData[
     {
      TagBox[GridBox[{
         {"\<\"J3 block\"\>", "\<\"Lambda order\"\>", "\<\"derived\"\>", \
-"\<\"thesis 3.9 = AJ234n.F\"\>", "\<\"ratio\"\>"},
+"\<\"thesis 3.9\"\>", "\<\"ratio\"\>"},
         {"\<\"A1^1\"\>", "4", 
          RowBox[{"-", "3"}], 
          RowBox[{"-", "3"}], "1"},
@@ -3230,7 +3233,7 @@ Cell[BoxData[
     {
      TagBox[GridBox[{
         {"\<\"J4 block\"\>", "\<\"Lambda order\"\>", "\<\"derived\"\>", \
-"\<\"thesis 3.9 = AJ234n.F\"\>", "\<\"ratio\"\>"},
+"\<\"thesis 3.9\"\>", "\<\"ratio\"\>"},
         {"\<\"A1^0\"\>", "4", 
          FractionBox["9", "8"], 
          FractionBox["9", "8"], "1"},
@@ -4987,72 +4990,72 @@ Cell[88687, 2600, 152, 4, 70, "Input"],
 Cell[88842, 2606, 1835, 51, 70, "Input"],
 Cell[90680, 2659, 101, 2, 70, "Output"],
 Cell[90784, 2663, 76, 0, 70, "Section"],
-Cell[90863, 2665, 1116, 16, 70, "Text"],
-Cell[91982, 2683, 334, 8, 70, "Input"],
-Cell[92319, 2693, 2298, 62, 70, "Input"],
-Cell[94620, 2757, 2385, 65, 70, "Input"],
-Cell[97008, 2824, 1426, 43, 70, "Input"],
-Cell[98437, 2869, 1412, 40, 70, "Input"],
-Cell[99852, 2911, 31, 0, 70, "Output"],
-Cell[99886, 2913, 607, 18, 70, "Input"],
-Cell[100496, 2933, 1694, 44, 70, "Input"],
-Cell[102193, 2979, 1743, 46, 70, "Input"],
-Cell[103939, 3027, 315, 8, 70, "Input"],
-Cell[104257, 3037, 3080, 81, 70, "Output"],
-Cell[107340, 3120, 2644, 65, 70, "Input"],
-Cell[109987, 3187, 312, 8, 70, "Input"],
-Cell[110302, 3197, 2092, 57, 70, "Output"],
-Cell[112397, 3256, 39, 0, 70, "Section"],
-Cell[112439, 3258, 562, 8, 70, "Text"],
-Cell[113004, 3268, 295, 9, 70, "Input"],
-Cell[113302, 3279, 4608, 122, 70, "Output"],
-Cell[117913, 3403, 1533, 43, 70, "Input"],
-Cell[119449, 3448, 1006, 30, 70, "Input"],
-Cell[120458, 3480, 379, 9, 70, "Input"],
-Cell[120840, 3491, 4495, 129, 70, "Output"],
-Cell[125338, 3622, 65, 0, 70, "Section"],
-Cell[125406, 3624, 573, 9, 70, "Text"],
-Cell[125982, 3635, 748, 24, 70, "Input"],
-Cell[126733, 3661, 674, 19, 70, "Input"],
-Cell[127410, 3682, 1014, 30, 70, "Input"],
-Cell[128427, 3714, 73, 2, 70, "Output"],
-Cell[128503, 3718, 456, 7, 70, "Text"],
-Cell[128962, 3727, 2158, 62, 70, "Input"],
-Cell[131123, 3791, 107, 3, 70, "Output"],
-Cell[131233, 3796, 773, 11, 70, "Text"],
-Cell[132009, 3809, 948, 27, 70, "Input"],
-Cell[132960, 3838, 901, 25, 70, "Input"],
-Cell[133864, 3865, 288, 8, 70, "Input"],
-Cell[134155, 3875, 312, 9, 70, "Input"],
-Cell[134470, 3886, 369, 11, 70, "Input"],
-Cell[134842, 3899, 930, 26, 70, "Input"],
-Cell[135775, 3927, 97, 3, 70, "Output"],
-Cell[135875, 3932, 1046, 15, 70, "Text"],
-Cell[136924, 3949, 330, 8, 70, "Input"],
-Cell[137257, 3959, 28, 0, 70, "Output"],
-Cell[137288, 3961, 891, 25, 70, "Input"],
-Cell[138182, 3988, 496, 15, 70, "Output"],
-Cell[138681, 4005, 1186, 17, 70, "Text"],
-Cell[139870, 4024, 2601, 69, 70, "Input"],
-Cell[142474, 4095, 1078, 32, 70, "Input"],
-Cell[143555, 4129, 73, 2, 70, "Output"],
-Cell[143631, 4133, 843, 24, 70, "Input"],
-Cell[144477, 4159, 1617, 47, 70, "Input"],
-Cell[146097, 4208, 1621, 50, 70, "Input"],
-Cell[147721, 4260, 2533, 74, 70, "Input"],
-Cell[150257, 4336, 1709, 50, 70, "Input"],
-Cell[151969, 4388, 466, 15, 70, "Output"],
-Cell[152438, 4405, 1954, 55, 70, "Input"],
-Cell[154395, 4462, 620, 18, 70, "Input"],
-Cell[155018, 4482, 121, 3, 70, "Input"],
-Cell[155142, 4487, 1301, 35, 70, "Input"],
-Cell[156446, 4524, 629, 18, 70, "Input"],
-Cell[157078, 4544, 3982, 106, 70, "Input"],
-Cell[161063, 4652, 2522, 66, 70, "Input"],
-Cell[163588, 4720, 542, 16, 70, "Input"],
-Cell[164133, 4738, 435, 7, 70, "Text"],
-Cell[164571, 4747, 3135, 82, 70, "Input"],
-Cell[167709, 4831, 1379, 28, 70, "Output"]
+Cell[90863, 2665, 1383, 19, 70, "Text"],
+Cell[92249, 2686, 334, 8, 70, "Input"],
+Cell[92586, 2696, 2298, 62, 70, "Input"],
+Cell[94887, 2760, 2385, 65, 70, "Input"],
+Cell[97275, 2827, 1426, 43, 70, "Input"],
+Cell[98704, 2872, 1412, 40, 70, "Input"],
+Cell[100119, 2914, 31, 0, 70, "Output"],
+Cell[100153, 2916, 607, 18, 70, "Input"],
+Cell[100763, 2936, 1694, 44, 70, "Input"],
+Cell[102460, 2982, 1743, 46, 70, "Input"],
+Cell[104206, 3030, 315, 8, 70, "Input"],
+Cell[104524, 3040, 3080, 81, 70, "Output"],
+Cell[107607, 3123, 2633, 65, 70, "Input"],
+Cell[110243, 3190, 312, 8, 70, "Input"],
+Cell[110558, 3200, 2059, 57, 70, "Output"],
+Cell[112620, 3259, 39, 0, 70, "Section"],
+Cell[112662, 3261, 562, 8, 70, "Text"],
+Cell[113227, 3271, 295, 9, 70, "Input"],
+Cell[113525, 3282, 4608, 122, 70, "Output"],
+Cell[118136, 3406, 1533, 43, 70, "Input"],
+Cell[119672, 3451, 1006, 30, 70, "Input"],
+Cell[120681, 3483, 379, 9, 70, "Input"],
+Cell[121063, 3494, 4495, 129, 70, "Output"],
+Cell[125561, 3625, 65, 0, 70, "Section"],
+Cell[125629, 3627, 573, 9, 70, "Text"],
+Cell[126205, 3638, 748, 24, 70, "Input"],
+Cell[126956, 3664, 674, 19, 70, "Input"],
+Cell[127633, 3685, 1014, 30, 70, "Input"],
+Cell[128650, 3717, 73, 2, 70, "Output"],
+Cell[128726, 3721, 456, 7, 70, "Text"],
+Cell[129185, 3730, 2158, 62, 70, "Input"],
+Cell[131346, 3794, 107, 3, 70, "Output"],
+Cell[131456, 3799, 773, 11, 70, "Text"],
+Cell[132232, 3812, 948, 27, 70, "Input"],
+Cell[133183, 3841, 901, 25, 70, "Input"],
+Cell[134087, 3868, 288, 8, 70, "Input"],
+Cell[134378, 3878, 312, 9, 70, "Input"],
+Cell[134693, 3889, 369, 11, 70, "Input"],
+Cell[135065, 3902, 930, 26, 70, "Input"],
+Cell[135998, 3930, 97, 3, 70, "Output"],
+Cell[136098, 3935, 1046, 15, 70, "Text"],
+Cell[137147, 3952, 330, 8, 70, "Input"],
+Cell[137480, 3962, 28, 0, 70, "Output"],
+Cell[137511, 3964, 891, 25, 70, "Input"],
+Cell[138405, 3991, 496, 15, 70, "Output"],
+Cell[138904, 4008, 1186, 17, 70, "Text"],
+Cell[140093, 4027, 2601, 69, 70, "Input"],
+Cell[142697, 4098, 1078, 32, 70, "Input"],
+Cell[143778, 4132, 73, 2, 70, "Output"],
+Cell[143854, 4136, 843, 24, 70, "Input"],
+Cell[144700, 4162, 1617, 47, 70, "Input"],
+Cell[146320, 4211, 1621, 50, 70, "Input"],
+Cell[147944, 4263, 2533, 74, 70, "Input"],
+Cell[150480, 4339, 1709, 50, 70, "Input"],
+Cell[152192, 4391, 466, 15, 70, "Output"],
+Cell[152661, 4408, 1954, 55, 70, "Input"],
+Cell[154618, 4465, 620, 18, 70, "Input"],
+Cell[155241, 4485, 121, 3, 70, "Input"],
+Cell[155365, 4490, 1301, 35, 70, "Input"],
+Cell[156669, 4527, 629, 18, 70, "Input"],
+Cell[157301, 4547, 3982, 106, 70, "Input"],
+Cell[161286, 4655, 2522, 66, 70, "Input"],
+Cell[163811, 4723, 542, 16, 70, "Input"],
+Cell[164356, 4741, 435, 7, 70, "Text"],
+Cell[164794, 4750, 3135, 82, 70, "Input"],
+Cell[167932, 4834, 1379, 28, 70, "Output"]
 }
 ]
 *)
